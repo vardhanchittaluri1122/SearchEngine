@@ -75,7 +75,8 @@ cd /d services\python-query-service-corrected
 .venv\Scripts\activate.bat
 set "RUST_TECHNOLOGY_URL=http://localhost:8081"
 set "RUST_HEALTH_URL=http://localhost:8082"
-set "CC_DUCKDB_MEMORY_LIMIT=4GB"
+set "CC_DUCKDB_MEMORY_LIMIT=1GB"
+set "CC_DUCKDB_THREADS=1"
 python -m app.services.commoncrawl_indexer --max-files 2 --sector both
 ```
 
@@ -92,9 +93,9 @@ Optional controls:
 - `--snapshot CC-MAIN-YYYY-NN` fixes a snapshot instead of choosing the latest one.
 - `--max-files N` limits this run to the first N manifest shards; omit it for all remaining shards.
 - `--sector technology`, `--sector health`, or `--sector both` chooses destination database(s).
-- `--batch-size 100` adjusts the number of unique domains embedded per batch.
+- `--batch-size 50` adjusts the number of unique domains embedded per batch.
 - `CC_SECTOR_SIMILARITY_THRESHOLD=0.35` sets the domain-to-sector filter; lower values store more candidates and use more space.
-- `CC_DUCKDB_TEMP_DIR` sets the local DuckDB spill folder; `CC_DUCKDB_MEMORY_LIMIT` and `--threads` tune local processing.
+- DuckDB defaults to a 1 GB memory limit and one thread so it leaves room for the Python embedding model. It spills query work to `CC_DUCKDB_TEMP_DIR`; adjust `CC_DUCKDB_MEMORY_LIMIT` and `CC_DUCKDB_THREADS` only if the machine has more memory available.
 
 Check progress/data in pgAdmin by connecting to each database and running:
 

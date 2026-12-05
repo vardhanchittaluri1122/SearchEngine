@@ -6,9 +6,9 @@ GO_SEARCH_URL = os.getenv("GO_ORCHESTRATOR_URL", "http://localhost:8080/api/v1/s
 logger = logging.getLogger(__name__)
 
 
-async def forward_analysis_to_go(analysis: dict):
+async def forward_analysis_to_go(analysis: dict, timeout: float = 1800.0):
     try:
-        async with httpx.AsyncClient(timeout=1800.0) as client:
+        async with httpx.AsyncClient(timeout=timeout) as client:
             response = await client.post(GO_SEARCH_URL, json=analysis)
             response.raise_for_status()
             return response.json()

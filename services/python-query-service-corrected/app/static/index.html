@@ -12,83 +12,428 @@
 .result-section{display:grid;gap:12px;margin-bottom:20px}.result-section-title{font-size:18px;color:#15345f;margin:4px 2px}
 .analysis-panel{display:none;margin:0 0 14px;padding:17px;border-radius:13px;border:1px solid #c8d9f5;background:linear-gradient(135deg,#fff 15%,#f1f6ff);box-shadow:0 10px 28px #153d750d}.analysis-panel.visible{display:block;animation:panelIn .35s ease-out}.analysis-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px;color:#123568;font-size:17px;font-weight:800}.analysis-title small{font-size:11px;font-weight:650;color:#486a9e;background:#e6efff;border-radius:12px;padding:5px 9px}.analysis-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.analysis-field{padding:10px;border:1px solid #e1e9f5;background:white;border-radius:9px;min-width:0}.analysis-field span{display:block;color:#72819b;font-size:11px;margin-bottom:4px}.analysis-field strong{display:block;color:#193c6c;font-size:13px;overflow-wrap:anywhere}.analysis-ranked{margin-top:13px}.analysis-ranked h3{font-size:13px;margin:0 0 9px;color:#304969}.analysis-ranked .match-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.analysis-ranked .match-row{padding:10px;border:1px solid #e1e9f5;border-radius:9px;background:#fff}@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:760px){.analysis-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-ranked .match-list{grid-template-columns:1fr}}
 .loading-card{display:flex;align-items:center;gap:15px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #1737630c}.loader{width:28px;height:28px;border:3px solid #dce8fa;border-top-color:#1262ed;border-radius:50%;animation:spin .8s linear infinite;flex:none}.loading-title{font-weight:750;color:#17345f}.loading-subtitle{margin-top:4px;color:var(--muted);font-size:13px}.loading-skeleton{height:11px;border-radius:8px;margin-top:13px;background:linear-gradient(90deg,#edf2fa,#dfeaff,#edf2fa);background-size:200% 100%;animation:shimmer 1.4s ease infinite}.match-list{display:grid;gap:10px;margin-top:12px}.match-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:7px;align-items:center;font-size:13px}.match-rank{font-weight:800;color:#7a8aa5}.match-name{font-weight:700;color:#20385e}.match-category{display:block;color:#73819a;font-size:11px}.match-score{font-weight:750;color:#145bc9}.match-track{grid-column:2/4;height:5px;border-radius:8px;background:#e8eef8;overflow:hidden}.match-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#3789ff,#13b8a6);transition:width .7s ease}.keyword-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.keyword-chip{border-radius:12px;background:#eef4ff;padding:3px 8px;color:#31598e;font-size:11px}@keyframes spin{to{transform:rotate(360deg)}}@keyframes shimmer{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+/* Polished product layer */
+:root{--navy:#091326;--blue:#5b8cff;--ink:#18243a;--line:#e4eaf3;--muted:#70809a;--paper:#f5f7fb;--green:#21c58b}
+body{background:#f4f6fb;color:#18243a;letter-spacing:-.01em}
+.app{grid-template-columns:224px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;padding:25px 16px;background:linear-gradient(180deg,#0b1528,#101d35);border-right:1px solid #1c2b47}
+.brand{height:120px;text-align:left;padding:4px 8px 20px}.brand-mark{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#6796ff,#5c61e8);color:white;font-size:30px;text-shadow:none;box-shadow:0 10px 24px #526ee944}.brand strong{font-size:18px;letter-spacing:-.03em}.brand small{font-size:11px;color:#9aabc9}
+.nav{gap:6px;margin-top:20px}.nav a{padding:12px;border:1px solid transparent;color:#b9c5dc;transition:.2s}.nav a:hover{background:#ffffff0c;color:#fff}.nav a.active{background:linear-gradient(110deg,#386fe9,#6859e7);box-shadow:0 8px 20px #315bd64a}.nav .ico{font-size:17px}
+.theme{margin:22px auto 0;border:1px solid #ffffff17;background:#ffffff0a;color:#bdc9de;font-size:12px}.powered{border-color:#344666;background:linear-gradient(150deg,#172846,#101b30);color:#bdc9de}.powered b{color:#80a5ff}
+.hero{min-height:380px;padding:32px clamp(24px,5vw,76px) 34px;background:radial-gradient(ellipse at 78% 40%,#234f9c 0,transparent 41%),linear-gradient(120deg,#0a1428,#101d3b 65%,#172b53)}
+.hero:before,.hero:after{border-color:#89b6ff24}.hero-content{max-width:970px;padding-top:30px}.hero h1{font-size:clamp(34px,3.4vw,54px);letter-spacing:-2px;line-height:1.08}.tech{color:#82b5ff}.health{color:#65e6b1}.hero p{max-width:710px;font-size:17px;color:#c4d0e5;line-height:1.65}.topline{color:#d4e0f5}.online{color:#64e6b1}.online:before{box-shadow:0 0 12px #31e576}
+.globe{width:250px;height:250px;right:10%;top:80px;opacity:.72}.orb-label{box-shadow:0 12px 30px #020b1e55;backdrop-filter:blur(10px)}
+.search{height:64px;max-width:850px;padding:6px 7px 6px 23px;border-radius:18px;box-shadow:0 18px 55px #020b1e55}.search:focus-within{box-shadow:0 0 0 4px #7caaff34,0 18px 55px #020b1e55}.search input{font-size:16px}.search button{height:50px;border-radius:13px;background:linear-gradient(115deg,#4b83f1,#695ce8);box-shadow:0 7px 16px #436de74d;min-width:145px;font-size:15px}.chips{margin:18px 0 0 3px;gap:9px}.chip{padding:9px 15px;border-color:#ffffff20;background:#ffffff0d;color:#d8e3f7;backdrop-filter:blur(6px);transition:.2s}.chip:hover{background:#ffffff1b}.chip.selected.techchip{background:#3278ed;border-color:#73a6ff}.chip.selected.healthchip{background:#148c68;border-color:#49db9d}.chip-sep{opacity:.35}
+.content{padding:22px clamp(18px,3vw,42px) 40px;gap:18px;grid-template-columns:minmax(190px,220px) minmax(0,1fr) minmax(230px,280px)}
+.panel,.toolbar,.result-card,.analysis-panel,.empty,.loading-card{border-color:#e5eaf2;border-radius:15px;box-shadow:0 6px 22px #1b33500a}.filter-head,.summary-head{padding:15px 17px;background:#fbfcfe;color:#263a5b}.filter-body,.summary-body{padding:16px 17px}.filter-body p{line-height:1.6}.filter-group{padding-bottom:10px;border-bottom:1px solid #edf0f5}.select,.clear{border-radius:10px}.clear{border-color:#d7e2f7;background:#f6f8ff;color:#4a69b5}.toolbar{min-height:52px;margin-bottom:15px;padding:12px 16px}.analysis-panel{padding:19px;border-radius:15px}.analysis-title{color:#243b62}.analysis-field,.analysis-ranked .match-row{border-color:#e7ecf4;border-radius:11px}.analysis-field{padding:12px}.analysis-ranked .match-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.result-section{gap:13px;margin-bottom:23px}.result-section-title{font-size:19px;letter-spacing:-.03em;color:#243858}.result-card{padding:14px;border-radius:15px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.result-card:hover{transform:translateY(-2px);border-color:#ccd9f1;box-shadow:0 12px 28px #20385f12}.thumb{border-radius:12px}.result-copy h2{color:#2856a3;letter-spacing:-.02em}.score{border-radius:12px;background:#f0f8f5}.rightcol{gap:15px}.summary-head{border-radius:15px 15px 0 0}.summary-body .verified{color:#586d91}.rocket{border-radius:14px;background:linear-gradient(120deg,#e9efff,#e7e9ff);color:#344c83}
+button,a,input{transition:color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+@media(max-width:1100px){.app{grid-template-columns:205px minmax(0,1fr)}.content{grid-template-columns:190px minmax(0,1fr)}.rightcol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:10px 14px}.brand{height:auto;padding:0}.brand-mark{width:34px;height:34px;font-size:24px}.brand small{display:none}.nav{margin-left:auto}.hero{min-height:350px;padding:34px 20px 25px}.hero-content{padding-top:22px}.hero h1{letter-spacing:-1.2px}.globe{opacity:.22}.search{border-radius:15px}.content{padding:14px 12px 26px}.analysis-ranked .match-list{grid-template-columns:1fr}.rightcol{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.sidebar{gap:8px}.brand strong{font-size:14px}.hero h1{font-size:30px}.hero p{font-size:15px}.search{padding-left:13px}.search button{border-radius:12px}.rightcol{grid-template-columns:1fr}}
+/* Conversation-first search workspace */
+body{overflow:hidden;background:#f7f8fb;color:#17243a}
+.chat-app{height:100dvh;min-height:620px;display:grid;grid-template-columns:248px minmax(0,1fr);background:#fff}
+.chat-app .sidebar{position:relative;top:auto;height:100%;min-height:0;padding:24px 15px 18px;background:#fbfcfe;color:#233451;border-right:1px solid #e8ecf3}
+.chat-app .brand{height:auto;min-height:48px;text-align:left;padding:0 7px 22px;border:0;display:flex;align-items:center;gap:11px}
+.chat-app .brand-mark{width:38px;height:38px;font-size:26px;border-radius:12px}
+.chat-app .brand strong{font-size:17px;color:#1a2d4b;margin:0}.chat-app .brand small{display:block;font-size:11px;color:#8591a4}
+.chat-app .nav{margin-top:18px;display:grid;gap:6px}
+.chat-app .nav a{padding:11px 12px;color:#52617a;border-radius:10px;font-weight:600}
+.chat-app .nav a.active{background:#edf2ff;color:#466de0;box-shadow:none}
+.chat-app .nav a:hover{background:#f0f3f8;color:#273c61}
+.new-chat{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;margin:20px 0 9px;padding:11px 12px;border:1px solid #dfe5ef;border-radius:11px;background:#fff;color:#344967;font-weight:700;cursor:pointer;box-shadow:0 2px 6px #172b4d08}
+.new-chat:hover{border-color:#bdcaf1;background:#f9faff;color:#4b69cc}
+.side-caption{margin:25px 10px 9px;color:#98a2b2;font-size:10px;letter-spacing:.12em;font-weight:800;text-transform:uppercase}
+.chat-history{display:grid;gap:4px;max-height:34vh;overflow:auto;padding:0 2px}
+.history-item{width:100%;overflow:hidden;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#6a7890;text-align:left;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:12px;cursor:pointer}
+.history-item:hover{background:#f1f4f9;color:#334866}.history-item.active{border-color:#e3e9fa;background:#f0f3ff;color:#4d68c8;font-weight:700}
+.side-hint{margin:0 8px;padding:12px;border:1px solid #e9edf4;border-radius:12px;background:#fff;color:#6d7a90;font-size:12px;line-height:1.6}
+.chat-app .powered{margin-top:auto;padding:13px;border-color:#e5eaf2;background:#fff;color:#65748c;font-size:11px;line-height:1.65}
+.chat-app .powered b{font-size:17px;color:#5a78e8;margin-bottom:4px}
+.chat-main{height:100%;min-width:0;display:flex;flex-direction:column;background:#fff}
+.chat-header{height:66px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 25px;border-bottom:1px solid #edf0f5;background:#ffffffed}
+.chat-header h1{margin:0;color:#243653;font-size:15px;font-weight:750;letter-spacing:-.02em}
+.chat-header p{margin:0 0 3px;color:#929caf;font-size:9px;font-weight:800;letter-spacing:.15em}
+.service-pill{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #e5f0eb;border-radius:20px;background:#f6fbf8;color:#46745c;font-size:11px;font-weight:650}
+.service-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#23b982;box-shadow:0 0 0 3px #23b98220}
+.chat-shell{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 325px}
+.conversation{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff}
+.chat-scroll{flex:1;min-height:0;overflow:auto;padding:26px clamp(18px,6vw,86px) 24px;scroll-behavior:smooth}
+.welcome{max-width:760px;margin:8vh auto 35px;text-align:center;animation:welcomeIn .55s ease-out both}
+.welcome-mark{width:55px;height:55px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #e0e8fb;border-radius:18px;background:linear-gradient(145deg,#f2f6ff,#fff);color:#5a76e5;font-size:29px;box-shadow:0 10px 30px #526fe512}
+.welcome h2{margin:0;color:#243653;font-size:clamp(26px,3vw,36px);letter-spacing:-1.1px}
+.welcome p{max-width:520px;margin:10px auto 25px;color:#7c889b;font-size:14px;line-height:1.7}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}
+.suggestion{min-height:66px;padding:12px 14px;text-align:left;border:1px solid #e7ebf2;border-radius:13px;background:#fff;color:#334866;font:inherit;font-size:12px;font-weight:600;line-height:1.5;cursor:pointer;transition:.18s}
+.suggestion:hover{transform:translateY(-2px);border-color:#c9d4f4;background:#fafbff;box-shadow:0 7px 18px #273d610c}
+.suggestion span{display:block;margin-bottom:3px;color:#9aa4b4;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.chat-messages{max-width:850px;margin:0 auto;display:grid;gap:22px}
+.chat-turn{display:grid;gap:17px;animation:turnIn .3s ease-out both}
+.user-message{justify-self:end;max-width:min(78%,620px);padding:12px 16px;border:1px solid #e8ebf2;border-radius:18px 18px 5px 18px;background:#f2f4f8;color:#273b5b;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.assistant-message{display:grid;grid-template-columns:31px minmax(0,1fr);gap:11px;align-items:start}
+.assistant-avatar{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#5c83ef,#7365e8);color:#fff;font-size:15px;box-shadow:0 5px 12px #5c70d42c}
+.assistant-content{min-width:0;padding-top:3px}.answer-label{margin-bottom:7px;color:#8a96a8;font-size:11px;font-weight:700}
+.assistant-content .status-message{margin:0 0 10px;padding:9px 12px;border:1px solid #e7ecf5;border-radius:10px;background:#f8faff;color:#61728f;font-size:12px}
+.assistant-content .status-message.error{border-color:#f1d8d6;background:#fff8f7;color:#a42b22}
+.assistant-content .toolbar{padding:0;margin:0 0 10px;border:0;background:transparent;box-shadow:none;color:#8390a5;font-size:11px;min-height:0}
+.assistant-content .result-section-title{margin:4px 0 8px;font-size:15px}
+.assistant-content .result-card{grid-template-columns:minmax(0,1fr) 115px;padding:12px;border-radius:12px;box-shadow:0 3px 13px #18345b08}
+.assistant-content .thumb{display:none}.assistant-content .result-copy h2{font-size:15px}.assistant-content .result-copy p{font-size:12px}.assistant-content .score{font-size:11px;padding:9px}.assistant-content .score strong{font-size:15px}
+.assistant-content .candidate-note{margin:6px 2px;color:#7f8ba0;font-size:11px;line-height:1.55}
+.assistant-content .empty{padding:15px;border-radius:12px;text-align:left;font-size:13px;line-height:1.6}
+.assistant-content .loading-card{padding:15px;border-radius:12px;box-shadow:none}.assistant-content .loading-title{font-size:13px}.assistant-content .loading-subtitle{font-size:11px}
+.composer-area{flex:none;padding:12px clamp(14px,5vw,70px) 14px;border-top:1px solid #f0f2f6;background:linear-gradient(180deg,#ffffff,#fcfcfd)}
+.composer-inner{max-width:850px;margin:0 auto}
+.mode-switch{display:flex;gap:5px;width:max-content;max-width:100%;padding:4px;margin:0 0 9px 2px;border:1px solid #e4e9f1;border-radius:999px;background:#f0f3f7}
+.mode-button{border:0;border-radius:999px;padding:7px 17px;background:transparent;color:#667085;font-size:13px;font-weight:650;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s}
+.mode-button.selected{background:#29313d;color:#fff;box-shadow:0 2px 5px #17202d25}
+.mode-button:disabled{opacity:.55;cursor:not-allowed}
+.action-target{display:grid;gap:4px;margin:0 0 9px 5px;color:#667085;font-size:11px;font-weight:650}
+.action-target[hidden]{display:none}
+.action-target input{width:100%;border:1px solid #e1e6ee;border-radius:10px;padding:9px 12px;color:#172b50;background:#fff;font:inherit;font-size:13px;outline:0}
+.action-target input:focus{border-color:#aabcf2;box-shadow:0 0 0 3px #5c79e615}
+.action-target select{width:100%;border:1px solid #e1e6ee;border-radius:10px;padding:9px 12px;color:#172b50;background:#fff;font:inherit;font-size:13px;outline:0}
+.action-target select:focus{border-color:#aabcf2;box-shadow:0 0 0 3px #5c79e615}
+.chat-app .search.crawl-mode{justify-content:flex-end}.chat-app .search.crawl-mode .search-icon,.chat-app .search.crawl-mode #query{display:none}
+.action-result{padding:15px;border:1px solid #e3e8f1;border-radius:13px;background:white;line-height:1.65;overflow-wrap:anywhere}
+.action-result h3{margin:0 0 8px;font-size:15px}.action-result a{color:#175bc3;overflow-wrap:anywhere}
+.chat-app .chips{margin:0 0 9px;gap:6px}.chat-app .chip{padding:6px 10px;border:1px solid #e5e9f0;border-radius:20px;background:#fff;color:#78859a;font-size:11px;backdrop-filter:none}.chat-app .chip .ico{font-size:13px;margin-right:5px}.chat-app .chip.selected{border-color:#d2dcfa;background:#f0f4ff;color:#526dd0}.chat-app .chip.selected.healthchip{border-color:#c8eddd;background:#effaf5;color:#26845f}
+.chat-app .search{height:auto;min-height:56px;max-width:none;padding:5px 6px 5px 17px;border:1px solid #e1e6ee;border-radius:17px;background:#fff;box-shadow:0 8px 24px #2336510a}.chat-app .search:focus-within{border-color:#aabcf2;box-shadow:0 0 0 4px #5c79e615,0 9px 25px #2336510c}.chat-app .search-icon{font-size:20px;color:#8392a9;margin-right:10px}.chat-app .search input{font-size:14px}.chat-app .search button{height:43px;min-width:105px;padding:0 15px;border-radius:12px;background:linear-gradient(110deg,#5279e7,#6b63dd);font-size:13px;box-shadow:0 5px 12px #526fe528}.chat-app .search button span{font-size:17px}.composer-note{margin:8px 4px 0;color:#a0a9b7;text-align:center;font-size:10px}
+.context-pane{display:none;min-width:0;overflow:auto;padding:18px 15px 24px;border-left:1px solid #edf0f5;background:#fafbfd;align-content:start;gap:12px}
+.context-pane.visible{display:grid}.context-pane .analysis-panel{margin:0;padding:14px;border-radius:13px}.context-pane .analysis-title{font-size:13px}.context-pane .analysis-title small{font-size:9px}.context-pane .analysis-fields{grid-template-columns:1fr 1fr;gap:6px}.context-pane .analysis-field{padding:8px}.context-pane .analysis-field span{font-size:9px}.context-pane .analysis-field strong{font-size:11px}.context-pane .analysis-ranked h3{font-size:11px}.context-pane .analysis-ranked .match-list{grid-template-columns:1fr;gap:5px}.context-pane .analysis-ranked .match-row{padding:7px;font-size:11px}
+.context-pane .panel{border-radius:13px;box-shadow:none}.context-pane .summary-head{padding:12px 13px;font-size:12px}.context-pane .summary-body{padding:12px 13px;font-size:11px}.context-pane .stat{margin-bottom:8px}.context-pane .stat span{color:#8490a2}.context-pane .verified{font-size:10px}.context-pane .match-list{gap:7px}.context-pane .match-row{font-size:11px}.context-pane .features{font-size:11px}.context-pane .rocket{font-size:12px;padding:12px}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes turnIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1050px){.chat-shell{grid-template-columns:minmax(0,1fr) 285px}.chat-app{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:780px){body{overflow:auto}.chat-app{height:100dvh;min-height:560px;grid-template-columns:1fr}.chat-app .sidebar{height:auto;min-height:0;padding:9px 13px;display:flex;flex-direction:row;align-items:center;gap:9px;border-right:0;border-bottom:1px solid #e8ecf3}.chat-app .brand{padding:0;min-height:0}.chat-app .brand-mark{width:32px;height:32px;font-size:22px}.chat-app .brand strong{font-size:14px}.chat-app .brand small,.chat-app .side-caption,.chat-app .side-hint,.chat-app .powered{display:none}.chat-app .nav{display:flex;margin:0 0 0 auto}.chat-app .nav a{padding:8px}.chat-app .nav a span:last-child{display:none}.new-chat{width:auto;margin:0 0 0 auto;padding:8px 10px;font-size:12px}.chat-main{height:calc(100dvh - 52px)}.chat-header{height:52px;padding:0 15px}.chat-shell{grid-template-columns:1fr}.chat-scroll{padding:20px 14px}.context-pane{display:none!important}.welcome{margin:7vh auto 25px}.welcome h2{font-size:27px}.suggestions{grid-template-columns:1fr}.suggestion{min-height:54px}.user-message{max-width:88%}.composer-area{padding:9px 11px calc(10px + env(safe-area-inset-bottom))}.chat-app .chip{padding:5px 8px;font-size:10px}.chat-app .search{min-height:52px}.chat-app .search button{min-width:45px;width:45px;padding:0;font-size:0}.chat-app .search button span{font-size:18px}.assistant-content .result-card{grid-template-columns:minmax(0,1fr)}.assistant-content .score{display:none}}
+@media(prefers-reduced-motion:reduce){.welcome,.chat-turn{animation:none!important}}
+/* Keep long chats and result lists in normal document scrolling. */
+html{min-height:100%;overflow-y:auto;scroll-behavior:smooth}
+body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+.chat-app{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;align-items:stretch}
+.chat-app .sidebar{position:sticky;top:0;height:100vh;height:100dvh;align-self:start}
+.chat-main{height:auto;min-height:100vh;min-height:100dvh}
+.chat-shell{flex:1;min-height:calc(100vh - 66px);min-height:calc(100dvh - 66px);overflow:visible;align-items:stretch}
+.conversation{min-height:calc(100vh - 66px);min-height:calc(100dvh - 66px);height:auto;overflow:visible}
+.chat-scroll{flex:none;height:auto;min-height:calc(100vh - 210px);min-height:calc(100dvh - 210px);overflow:visible;padding-bottom:30px}
+.composer-area{position:sticky;bottom:0;z-index:8;margin-top:auto;box-shadow:0 -8px 22px #1a2d4a08}
+.context-pane{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+.chat-app .search.action-mode{justify-content:flex-end}.chat-app .search.action-mode .search-icon,.chat-app .search.action-mode #query{display:none}
+.extract-result h4{margin:15px 0 6px;color:#263a5b;font-size:13px}.extract-result .extract-description{margin:12px 0;color:#5e6d82;line-height:1.65}.extract-result .extract-section{margin-top:12px;padding-top:10px;border-top:1px solid #edf0f5}.extract-result .extract-section p{margin:6px 0;color:#3f5068;font-size:13px;line-height:1.65}.extract-result ul{margin:5px 0;padding-left:21px;color:#44556e;font-size:12px;line-height:1.7}.extract-result li{margin:2px 0;overflow-wrap:anywhere}
+@media(max-width:780px){body{overflow-x:hidden;overflow-y:auto}.chat-app{height:auto;min-height:100vh;min-height:100dvh}.chat-app .sidebar{position:relative;top:auto;height:auto}.chat-main{height:auto;min-height:calc(100vh - 52px);min-height:calc(100dvh - 52px)}.chat-shell{min-height:calc(100vh - 104px);min-height:calc(100dvh - 104px)}.conversation{min-height:calc(100vh - 104px);min-height:calc(100dvh - 104px)}.chat-scroll{min-height:calc(100vh - 175px);min-height:calc(100dvh - 175px);overflow:visible}.composer-area{position:sticky;bottom:0}.context-pane{display:none!important}}
+@media(max-width:780px){.chat-history{display:none}}
+/* Put query understanding directly into each answer instead of the side rail. */
+.chat-shell{grid-template-columns:minmax(0,1fr)!important}
+.context-pane{display:none!important}
+.assistant-content{max-width:900px}
+.inline-analysis{position:relative;overflow:hidden;margin:2px 0 18px;padding:18px;border:1px solid #293a58;border-radius:18px;background:radial-gradient(ellipse at 92% 0%,#253b66 0,transparent 42%),linear-gradient(135deg,#111a2b,#17243a 58%,#131d30);color:#edf3ff;box-shadow:0 18px 45px #101d3523;animation:analysisRise .48s cubic-bezier(.2,.8,.2,1) both}
+.inline-analysis:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#82aaff,#8f7aff,#59d9c0)}
+.inline-analysis-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:15px}
+.inline-analysis-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:780;letter-spacing:-.02em}
+.inline-analysis-spark{display:grid;place-items:center;width:27px;height:27px;border:1px solid #91b4ff40;border-radius:9px;background:#7598ff20;color:#a9c4ff}
+.inline-analysis-caption{margin:4px 0 0 36px;color:#98a8c2;font-size:11px}
+.inline-model-badge{flex:none;padding:6px 9px;border:1px solid #ffffff18;border-radius:999px;background:#ffffff0b;color:#c3d2eb;font-size:10px;font-weight:700;letter-spacing:.02em}
+.inline-analysis-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.inline-analysis-field{min-width:0;padding:11px 12px;border:1px solid #ffffff13;border-radius:12px;background:#ffffff08;transition:transform .2s,border-color .2s,background .2s}
+.inline-analysis-field:hover{transform:translateY(-2px);border-color:#83a5ff55;background:#ffffff0d}
+.inline-analysis-field span{display:block;margin-bottom:5px;color:#93a5c3;font-size:10px;font-weight:650;letter-spacing:.05em;text-transform:uppercase}
+.inline-analysis-field strong{display:block;color:#f4f7ff;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.inline-topic-score{display:flex;align-items:center;gap:7px;margin-top:7px;color:#adc5ff;font-size:10px}
+.inline-topic-track{height:4px;flex:1;overflow:hidden;border-radius:8px;background:#ffffff1a}
+.inline-topic-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#81a9ff,#57dcc2);transform-origin:left;animation:scoreGrow .7s .18s ease-out both}
+.inline-match-section{margin-top:16px}
+.inline-match-heading{display:flex;align-items:center;gap:7px;margin:0 0 9px;color:#dce7fa;font-size:11px;font-weight:750}
+.inline-analysis .match-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.inline-analysis .match-row{grid-template-columns:20px minmax(0,1fr) auto;gap:6px;padding:10px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff08;font-size:11px;animation:matchPop .35s ease both;animation-delay:calc(var(--match-order,0)*75ms)}
+.inline-analysis .match-rank{color:#a9bbda}.inline-analysis .match-name{color:#f1f5ff;font-size:11px}.inline-analysis .match-category{color:#99a9c2}.inline-analysis .match-score{color:#a9c5ff;font-size:11px}
+.inline-analysis .match-track{height:4px;background:#ffffff1c}.inline-analysis .match-fill{background:linear-gradient(90deg,#79a7ff,#53d5bf)}
+.inline-search-details{margin-top:13px;border-top:1px solid #ffffff16;padding-top:10px}
+.inline-search-details summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:#c0cde2;font-size:11px;font-weight:700}
+.inline-search-details summary::-webkit-details-marker{display:none}.inline-search-details summary:after{content:"＋";margin-left:auto;color:#91a9d1}.inline-search-details[open] summary:after{content:"−"}
+.inline-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
+.inline-detail{min-width:0;padding:8px 10px;border-radius:9px;background:#ffffff08}
+.inline-detail span{display:block;color:#8fa1be;font-size:9px;text-transform:uppercase;letter-spacing:.05em}
+.inline-detail strong{display:block;margin-top:3px;color:#e3ebf9;font-size:10px;font-weight:600;overflow-wrap:anywhere}
+.inline-keywords{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.inline-keyword{padding:3px 7px;border:1px solid #8aaaff2a;border-radius:999px;background:#7899ed18;color:#bed1ff;font-size:9px}
+@keyframes analysisRise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes matchPop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scoreGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:760px){.inline-analysis{padding:14px;border-radius:15px}.inline-analysis-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.inline-analysis .match-list{grid-template-columns:1fr}.inline-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.inline-model-badge{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.inline-analysis,.inline-analysis .match-row,.inline-topic-fill{animation:none!important}}
+/* Full dark product theme */
+:root{color-scheme:dark;--ink:#e8edf7;--line:#263149;--muted:#97a5ba;--paper:#090e18}
+html,body{background:#090e18;color:#e8edf7}
+.chat-app{background:#090e18}
+.chat-app .sidebar{background:linear-gradient(180deg,#0d1422,#0a101b 72%);border-color:#202b3e;color:#e8edf7;box-shadow:12px 0 36px #02050a25}
+.chat-app .brand{border-color:#202b3e}
+.chat-app .brand small{color:#8e9bb0}
+.chat-app .new-chat{border-color:#2b3850;background:linear-gradient(135deg,#172238,#121b2b);color:#dbe6fa;box-shadow:0 8px 22px #03070d40;transition:transform .2s,border-color .2s,background .2s}
+.chat-app .new-chat:hover{transform:translateY(-2px);border-color:#657fc4;background:#1b2941;color:#fff}
+.chat-app .side-caption{color:#718099}
+.chat-app .history-item{color:#9eabc0}
+.chat-app .history-item:hover{background:#ffffff0a;color:#eef3fc}
+.chat-app .history-item.active{border-color:#38496a;background:#1a2740;color:#b9caff}
+.chat-app .side-hint,.chat-app .powered{border-color:#26354c;background:linear-gradient(145deg,#141f32,#101827);color:#a9b6cb}
+.chat-app .powered b{color:#9bb7ff}
+.chat-main,.conversation{background:#0b111c;color:#e8edf7}
+.chat-header{border-color:#202a3b;background:#0c131fee;backdrop-filter:blur(16px)}
+.chat-header h1{color:#e7edf8}
+.chat-header p{color:#8290a6}
+.service-pill{border-color:#23473e;background:#12251f;color:#9bd6bd}
+.chat-scroll{background:radial-gradient(ellipse at 50% -20%,#18243a 0,transparent 52%),#0b111c}
+.welcome-mark{border-color:#354463;background:linear-gradient(145deg,#1a2944,#121a2a);color:#abc1ff;box-shadow:0 12px 36px #050a1670}
+.welcome h2{color:#edf2fb}
+.welcome p{color:#9aa8bc}
+.suggestion{border-color:#2a3549;background:linear-gradient(145deg,#131d2d,#101826);color:#d4deed;box-shadow:0 8px 24px #02060d36;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}
+.suggestion:hover{transform:translateY(-3px);border-color:#586fa8;background:#17243a;box-shadow:0 15px 32px #02060d70}
+.suggestion span{color:#8ca5d5}
+.user-message{border-color:#34425b;background:linear-gradient(135deg,#1b2940,#182338);color:#edf2fc;box-shadow:0 8px 22px #02060d36}
+.assistant-avatar{background:linear-gradient(135deg,#7e9eff,#7569e9);box-shadow:0 0 24px #7089ff45}
+.answer-label{color:#8797b0}
+.assistant-content .status-message{border-color:#29364b;background:#111c2d;color:#aab9d2}
+.assistant-content .status-message.error{border-color:#653b43;background:#2b171d;color:#ffb4bb}
+.assistant-content .toolbar{color:#8795aa}
+.assistant-content .result-section-title{color:#eef3fb}
+.assistant-content .result-card,.action-result{border-color:#29364b;background:linear-gradient(145deg,#141e2e,#101824);color:#d8e1ef;box-shadow:0 10px 28px #02060d40;transition:transform .2s,border-color .2s,box-shadow .2s}
+.assistant-content .result-card:hover{transform:translateY(-2px);border-color:#4c6087;box-shadow:0 16px 34px #02060d70}
+.assistant-content .result-copy h2,.action-result h3,.extract-result h4{color:#dce8ff}
+.assistant-content .result-copy p,.extract-result .extract-description,.extract-result .extract-section p{color:#aab7ca}
+.assistant-content .url,.assistant-content a,.action-result a{color:#8db7ff}
+.assistant-content a:hover,.action-result a:hover{color:#c5d8ff}
+.assistant-content .candidate-note{color:#a6b2c5}
+.assistant-content .score{background:#17291f;color:#aec8b6}
+.assistant-content .score strong{color:#7fe0ae}
+.assistant-content .domain{border-color:#344439;color:#b8c9bb}
+.assistant-content .badge{background:#193327;color:#94e0b2}
+.assistant-content .badge.blue{background:#202d4c;color:#b6c9ff}
+.assistant-content .empty{border-color:#29364b;background:linear-gradient(145deg,#141e2e,#101824);color:#adb9cb;box-shadow:0 10px 28px #02060d40}
+.assistant-content .loading-card{border-color:#29364b;background:#111a28;color:#e1e9f5;box-shadow:0 10px 28px #02060d40}
+.assistant-content .loading-title{color:#e5ecf8}
+.assistant-content .loading-subtitle{color:#97a7be}
+.assistant-content .loader{border-color:#34435d;border-top-color:#91aeff}
+.assistant-content .loading-skeleton{background:linear-gradient(90deg,#202b3d,#33425d,#202b3d);background-size:200% 100%}
+.composer-area{border-color:#202a3b;background:linear-gradient(180deg,#0d1420f5,#0a1019);backdrop-filter:blur(18px);box-shadow:0 -14px 36px #02060d50}
+.mode-switch{border-color:#2b3548;background:#131c2a}
+.mode-button{color:#9eabc0}
+.mode-button:hover{color:#e9effa}
+.mode-button.selected{background:linear-gradient(120deg,#344966,#293754);color:#fff;box-shadow:0 3px 12px #05091270}
+.action-target{color:#aab6c9}
+.action-target input,.action-target select{border-color:#303d54;background:#111a28;color:#e6edf8;color-scheme:dark}
+.action-target input::placeholder{color:#77869e}
+.action-target input:focus,.action-target select:focus{border-color:#7895d4;box-shadow:0 0 0 3px #819ef01c}
+.chat-app .chips{gap:7px}
+.chat-app .chip{border-color:#2a3549;background:#121b29;color:#a4b0c4}
+.chat-app .chip:hover{border-color:#52658c;background:#19243a;color:#e9f0fc}
+.chat-app .chip.selected{border-color:#516baa;background:#1c2a45;color:#c3d3ff;box-shadow:0 0 0 2px #718df01a}
+.chat-app .chip.selected.healthchip{border-color:#34725d;background:#142b25;color:#93dec0}
+.chat-app .search{border-color:#2c394e;background:#111a28;box-shadow:0 12px 35px #02060d55}
+.chat-app .search:focus-within{border-color:#7089c4;box-shadow:0 0 0 4px #829cf01c,0 15px 40px #02060d70}
+.chat-app .search-icon{color:#8697b0}
+.chat-app .search input{color:#edf2fb}
+.chat-app .search input::placeholder{color:#8492a8}
+.chat-app .search button{background:linear-gradient(115deg,#527fe5,#7668e7);box-shadow:0 7px 18px #536fe744}
+.chat-app .search button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.chat-app .search button:disabled{filter:saturate(.55)}
+.composer-note{color:#718097}
+.extract-result .extract-section{border-color:#29364a}
+.extract-result ul{color:#b2bfd1}
+.extract-result li::marker{color:#768db8}
+.inline-analysis{border-color:#33415a;background:radial-gradient(ellipse at 92% 0%,#2a406b 0,transparent 42%),linear-gradient(135deg,#151f30,#1b2940 58%,#141f30);box-shadow:0 18px 45px #02060d70}
+.inline-analysis-field:hover{border-color:#839fdf70;background:#ffffff0e}
+.inline-search-details summary:hover{color:#fff}
+.inline-detail{background:#ffffff0b}
+::selection{background:#718de066;color:#fff}
+@media(max-width:780px){.chat-app .sidebar{background:#0d1422;border-color:#202b3e}.chat-header{background:#0c131f}.composer-area{background:#0b111cf5}.assistant-content .result-card{background:linear-gradient(145deg,#141e2e,#101824)}}
+@media(prefers-reduced-motion:reduce){.suggestion,.result-card,.new-chat,.inline-analysis-field{transition:none!important}.suggestion:hover,.result-card:hover,.new-chat:hover,.inline-analysis-field:hover{transform:none!important}}
+/* Keep chat navigation pinned while the conversation scrolls. */
+.chat-app{grid-template-columns:224px minmax(0,1fr)}
+.chat-app>.sidebar{position:fixed!important;inset:0 auto 0 0;width:224px;height:100vh;height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;z-index:50}
+.chat-main{grid-column:2;min-width:0}
+@media(max-width:780px){.chat-app{grid-template-columns:minmax(0,1fr)}.chat-app>.sidebar{position:relative!important;inset:auto;width:auto;height:auto;min-height:0;overflow:visible;z-index:auto}.chat-main{grid-column:1}}
+/* Keep the search composer visible and reserve room for the last result. */
+.composer-area{position:fixed!important;left:224px;right:0;bottom:0;z-index:40;margin:0;padding-bottom:max(14px,env(safe-area-inset-bottom));box-shadow:0 -16px 40px #02060db8}
+.chat-scroll{padding-bottom:190px!important}
+@media(max-width:780px){.composer-area{left:0;right:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}.chat-scroll{padding-bottom:175px!important}}
+/* Final theme guard for all fixed and scrolling surfaces. */
+html,body,.chat-app,.chat-main,.conversation{background-color:#090e18!important;color:#e8edf7}
+.chat-app>.sidebar{background:linear-gradient(180deg,#0d1422,#0a101b 72%)!important;color:#e8edf7}
+.chat-header{background:#0c131fee!important;border-color:#202a3b!important}
+.chat-scroll{background:radial-gradient(ellipse at 50% -20%,#18243a 0,transparent 52%),#0b111c!important}
+.composer-area{background:linear-gradient(180deg,#0d1420f5,#0a1019)!important;border-color:#202a3b!important}
+.chat-app .search,.action-target input,.action-target select,.mode-switch,.suggestion,.user-message,.action-result,.assistant-content .result-card,.assistant-content .empty,.assistant-content .loading-card{color:#e8edf7}
+.chat-app .search,.action-target input,.action-target select{background-color:#111a28!important}
+.mode-switch{background:#131c2a!important;border-color:#2b3548!important}
+.suggestion,.action-result,.assistant-content .result-card,.assistant-content .empty,.assistant-content .loading-card{background:#141e2e!important;border-color:#29364b!important}
+.user-message{background:#1b2940!important;border-color:#34425b!important}
+@media(prefers-color-scheme:light){html,body,.chat-app,.chat-main,.conversation{color-scheme:dark}}
+/* True black theme, with neutral charcoal surfaces. */
+html,body,.chat-app,.chat-main,.conversation{background-color:#000!important;color:#f2f2f2}
+.chat-app>.sidebar{background:#050505!important;border-color:#222!important;color:#f2f2f2}
+.chat-main,.conversation{background:#080808!important}
+.chat-header{background:#050505f5!important;border-color:#202020!important}
+.chat-scroll{background:radial-gradient(ellipse at 50% -25%,#181818 0,transparent 50%),#080808!important}
+.composer-area{background:linear-gradient(180deg,#0b0b0bf5,#050505)!important;border-color:#202020!important}
+.chat-app .search,.action-target input,.action-target select{background:#111!important;border-color:#303030!important;color:#f3f3f3!important}
+.chat-app .search:focus-within{border-color:#7768d9!important}
+.mode-switch{background:#111!important;border-color:#292929!important}
+.mode-button.selected{background:#292929!important;color:#fff!important}
+.suggestion,.action-result,.assistant-content .result-card,.assistant-content .empty,.assistant-content .loading-card{background:linear-gradient(145deg,#141414,#0d0d0d)!important;border-color:#2a2a2a!important;color:#e5e5e5}
+.suggestion:hover,.assistant-content .result-card:hover{background:#1a1a1a!important;border-color:#555!important}
+.user-message{background:#191919!important;border-color:#333!important;color:#f2f2f2!important}
+.inline-analysis{background:radial-gradient(ellipse at 90% 0,#242424 0,transparent 44%),linear-gradient(135deg,#101010,#181818 60%,#101010)!important;border-color:#343434!important}
+.inline-analysis-field,.inline-analysis .match-row{background:#ffffff08!important;border-color:#ffffff15!important}
+.inline-detail{background:#ffffff09!important}
+.chat-app .sidebar .new-chat{background:#111!important;border-color:#303030!important;color:#eee!important}
+.chat-app .history-item.active{background:#171717!important;border-color:#333!important;color:#c4c4ff!important}
+.chat-app .history-item:hover{background:#141414!important;color:#fff!important}
+.chat-app .side-hint,.chat-app .powered{background:#101010!important;border-color:#292929!important;color:#bcbcbc!important}
+@media(max-width:780px){.chat-app .sidebar{background:#050505!important;border-color:#222!important}.chat-header{background:#050505f5!important}.composer-area{background:#050505f5!important}}
+/* White theme requested by the user. */
+:root{color-scheme:light;--ink:#18243a;--line:#e4eaf3;--muted:#71809a;--paper:#f5f7fb}
+html,body,.chat-app,.chat-main,.conversation{background-color:#f5f7fb!important;color:#18243a;color-scheme:light}
+.chat-app>.sidebar{background:#fff!important;border-color:#e5eaf2!important;color:#263653}
+.chat-app .brand{border-color:#e8ecf3}
+.chat-app .brand small{color:#8793a6}
+.chat-app .side-caption{color:#929caf}
+.chat-app .new-chat{background:linear-gradient(135deg,#fff,#f7f9ff)!important;border-color:#e1e7f0!important;color:#344967!important;box-shadow:0 5px 16px #1d31500c}
+.chat-app .new-chat:hover{background:#f5f7ff!important;border-color:#c9d5f3!important;color:#4b69cc!important}
+.chat-app .history-item{color:#69778e}
+.chat-app .history-item:hover,.chat-app .history-item.active{background:#f1f4fb!important;color:#4d68c8!important;border-color:#e2e8f5!important}
+.chat-app .side-hint,.chat-app .powered{background:#fff!important;border-color:#e5eaf2!important;color:#65748c!important}
+.chat-app .powered b{color:#5a78e8}
+.chat-main,.conversation{background:#fff!important;color:#18243a}
+.chat-header{background:#ffffffed!important;border-color:#edf0f5!important}
+.chat-header h1{color:#243653}.chat-header p{color:#929caf}
+.service-pill{background:#f6fbf8;border-color:#e5f0eb;color:#46745c}
+.chat-scroll{background:radial-gradient(ellipse at 50% -20%,#eef3ff 0,transparent 52%),#fff!important}
+.welcome-mark{background:linear-gradient(145deg,#f2f6ff,#fff);border-color:#e0e8fb;color:#5a76e5}
+.welcome h2{color:#243653}.welcome p{color:#7c889b}
+.suggestion{background:#fff!important;border-color:#e7ebf2!important;color:#334866!important}
+.suggestion:hover{background:#fafbff!important;border-color:#c9d4f4!important}
+.suggestion span{color:#9aa4b4}
+.user-message{background:#f1f4f9!important;border-color:#e2e7f0!important;color:#273b5b!important}
+.answer-label{color:#8a96a8}
+.assistant-content .status-message{background:#f8faff!important;border-color:#e7ecf5!important;color:#61728f!important}
+.assistant-content .status-message.error{background:#fff8f7!important;border-color:#f1d8d6!important;color:#a42b22!important}
+.assistant-content .toolbar{color:#8390a5}
+.assistant-content .result-section-title{color:#243858}
+.assistant-content .result-card,.action-result,.assistant-content .empty,.assistant-content .loading-card{background:#fff!important;border-color:#e5eaf2!important;color:#334866!important;box-shadow:0 6px 22px #1b33500a}
+.assistant-content .result-card:hover{border-color:#ccd9f1!important;box-shadow:0 12px 28px #20385f12}
+.assistant-content .result-copy h2,.action-result h3,.extract-result h4{color:#2856a3}
+.assistant-content .result-copy p,.extract-result .extract-description,.extract-result .extract-section p{color:#3f5068}
+.assistant-content .url,.assistant-content a,.action-result a{color:#175bc3}
+.assistant-content .candidate-note{color:#71809a}
+.assistant-content .score{background:#f0f8f5;color:#244b3b}
+.assistant-content .score strong{color:#13773e}
+.assistant-content .domain{border-color:#d7e7dc;color:#314868}
+.assistant-content .badge{background:#e9f5ee;color:#177a3e}.assistant-content .badge.blue{background:#edf2ff;color:#354db2}
+.assistant-content .loader{border-color:#dce8fa;border-top-color:#5279e7}
+.assistant-content .loading-title{color:#17345f}.assistant-content .loading-subtitle{color:#70809a}
+.assistant-content .loading-skeleton{background:linear-gradient(90deg,#edf2fa,#dfeaff,#edf2fa);background-size:200% 100%}
+.composer-area{background:linear-gradient(180deg,#fffffffa,#fff)!important;border-color:#e9edf3!important;box-shadow:0 -12px 32px #1b335012}
+.mode-switch{background:#f0f3f7!important;border-color:#e4e9f1!important}
+.mode-button{color:#667085}.mode-button.selected{background:#29313d!important;color:#fff!important}
+.action-target{color:#667085}
+.action-target input,.action-target select{background:#fff!important;border-color:#e1e6ee!important;color:#172b50!important;color-scheme:light}
+.action-target input::placeholder{color:#8490a2}
+.chat-app .chip{background:#fff!important;border-color:#e5e9f0!important;color:#78859a!important}
+.chat-app .chip.selected{background:#f0f4ff!important;border-color:#d2dcfa!important;color:#526dd0!important}
+.chat-app .chip.selected.healthchip{background:#effaf5!important;border-color:#c8eddd!important;color:#26845f!important}
+.chat-app .search{background:#fff!important;border-color:#e1e6ee!important}
+.chat-app .search:focus-within{border-color:#aabcf2!important}
+.chat-app .search input{color:#172b50!important}.chat-app .search input::placeholder{color:#8492a9}
+.chat-app .search-icon{color:#8392a9}
+.chat-app .search button{color:#fff}
+.composer-note{color:#929caf}
+.inline-analysis{background:linear-gradient(135deg,#fff 15%,#f3f6fc 100%)!important;border-color:#dfe6f1!important;color:#18243a!important;box-shadow:0 12px 30px #20385f10}
+.inline-analysis:before{background:linear-gradient(180deg,#5c86ef,#7668e7,#39b99a)}
+.inline-analysis-title{color:#243b62}.inline-analysis-spark{background:#eef3ff;border-color:#dbe5ff;color:#5f7de0}
+.inline-analysis-caption{color:#78869b}.inline-model-badge{background:#eef2ff;border-color:#e0e6fa;color:#5264ad}
+.inline-analysis-field,.inline-analysis .match-row{background:#fff!important;border-color:#e5eaf2!important}
+.inline-analysis-field:hover{border-color:#cbd8f1!important;background:#fff!important}
+.inline-analysis-field span{color:#78869b}.inline-analysis-field strong{color:#193c6c}
+.inline-topic-score{color:#526fc1}.inline-topic-track{background:#e8edf6}
+.inline-match-heading{color:#304969}
+.inline-analysis .match-rank{color:#7a8aa5}.inline-analysis .match-name{color:#20385e}.inline-analysis .match-category{color:#73819a}.inline-analysis .match-score{color:#145bc9}
+.inline-analysis .match-track{background:#e8eef8}.inline-analysis .match-fill{background:linear-gradient(90deg,#3789ff,#13b8a6)}
+.inline-search-details{border-color:#e5eaf2}.inline-search-details summary{color:#52627a}.inline-search-details summary:after{color:#647aa9}
+.inline-detail{background:#f4f6fa!important}.inline-detail span{color:#8490a2}.inline-detail strong{color:#344967}
+.inline-keyword{background:#eef4ff;border-color:#dfe8fa;color:#31598e}
+.ai-answer-card{padding:clamp(18px,3vw,28px);border:1px solid #dfe6f1;border-radius:18px;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 12px 34px #20385f0d;animation:panelIn .35s ease-out}
+.ai-answer-eyebrow{margin-bottom:12px;color:#526fc1;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ai-answer-text{color:#20324f;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-answer-sources{margin-top:22px;padding-top:16px;border-top:1px solid #e6ebf3}
+.ai-answer-sources h3{margin:0 0 10px;color:#304969;font-size:14px}
+.ai-answer-sources ol{display:grid;gap:10px;margin:0;padding-left:22px}
+.ai-answer-sources li{padding-left:4px;color:#65738a}
+.ai-answer-sources a{color:#175bc3;font-weight:700;overflow-wrap:anywhere}
+.ai-answer-sources p{margin:5px 0 0;color:#6e7d94;font-size:12px;line-height:1.6}
+.ai-answer-steps{margin-top:18px;padding-top:12px;border-top:1px solid #e6ebf3;color:#65738a;font-size:12px}
+.ai-answer-steps summary{color:#52627a;font-weight:700;cursor:pointer}
+.ai-answer-steps ul{margin:9px 0 0;padding-left:20px;line-height:1.8}
+@media(max-width:780px){.chat-app .sidebar{background:#fff!important;border-color:#e8ecf3!important}.chat-header{background:#ffffffed!important}.composer-area{background:#fffffffa!important}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app chat-app">
   <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">⌕</span><div><strong>SearchEngine</strong><small>Smart. Relevant. Fast.</small></div></div>
-    <nav class="nav"><a class="active" href="#home"><span class="ico">⌂</span><span>Search</span></a></nav>
-    <div class="theme">200 Embedding Topics</div>
-    <div class="powered"><b>▤</b>Powered by<br>Python • Go • Rust<br>Common Crawl + pgvector</div>
+    <div class="brand"><span class="brand-mark">⌕</span><div><strong>SearchEngine</strong><small>Research assistant</small></div></div>
+    <button class="new-chat" id="clearSearch" type="button"><span>＋</span> New search</button>
+    <nav class="nav"><a class="active" href="#home"><span class="ico">⌕</span><span>Search assistant</span></a></nav>
+    <div class="side-caption">Recent chats</div><div class="chat-history" id="chatHistory" aria-label="Recent chats"></div>
+    <div class="side-caption">Your workspace</div>
+    <p class="side-hint">Ask in your own words. The embedding model routes your question to its most relevant topic database.</p>
+    <div class="powered"><b>✦ Search stack</b><br>Python · query understanding<br>Go · topic routing<br>Rust · retrieval and crawl</div>
   </aside>
-  <main class="main" id="home">
-    <section class="hero">
-      <div class="topline"><span class="online">API search</span><span>│</span><span>Live results from your services</span></div>
-      <div class="globe"></div>
-      <div class="orb-label">▣　Technology</div><div class="orb-label healthlabel">♡　Health</div>
-      <div class="hero-content">
-        <h1>Search Across <span class="tech">200 Topics</span><br>with AI-Powered Intelligence</h1>
-        <p>Ask a question. The embedding model ranks topics, then searches the selected topic database.</p>
-        <form class="search" id="searchForm">
-          <span class="search-icon">⌕</span>
-          <input id="query" type="search" placeholder="Ask a question, e.g. What is SQL?" aria-label="Search question" required>
-          <button id="searchButton" type="submit">Search <span>➜</span></button>
-        </form>
-        <div class="chips" role="group" aria-label="Sector selection">
-          <button class="chip selected" type="button" data-sector="auto" aria-pressed="true"><span class="ico">ϟ</span>Auto Detect</button>
-          <button class="chip techchip" type="button" data-sector="technology" aria-pressed="false"><span class="ico">▣</span>Technology</button>
-          <button class="chip healthchip" type="button" data-sector="health" aria-pressed="false"><span class="ico">♥</span>Health</button>
+  <main class="chat-main" id="home">
+    <header class="chat-header"><div><p>SEARCH WORKSPACE</p><h1>AI research assistant</h1></div><div class="service-pill">Search services ready</div></header>
+    <div class="chat-shell">
+      <section class="conversation" aria-label="Search conversation">
+        <div class="chat-scroll" id="chatScroll">
+          <section class="welcome" id="welcomeState">
+            <div class="welcome-mark">✦</div>
+            <h2>What would you like to explore?</h2>
+            <p>Ask a question about technology, health, or another topic. I’ll find relevant pages and show how your query was routed.</p>
+            <div class="suggestions">
+              <button class="suggestion" type="button" data-query="What is retrieval-augmented generation?"><span>Technology</span>What is retrieval-augmented generation?</button>
+              <button class="suggestion" type="button" data-query="How does Java compare with Python?"><span>Programming</span>How does Java compare with Python?</button>
+              <button class="suggestion" type="button" data-query="What are common symptoms of a heart attack?"><span>Health</span>What are common symptoms of a heart attack?</button>
+              <button class="suggestion" type="button" data-query="How does regular exercise support heart health?"><span>Wellness</span>How does regular exercise support heart health?</button>
+            </div>
+          </section>
+          <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
         </div>
-      </div>
-    </section>
-    <section class="content">
-      <aside class="panel filters">
-        <div class="filter-head">How search works</div>
-        <div class="filter-body">
-          <div class="filter-group"><h3>1. Analyze</h3><p>Python extracts query details and identifies the topic.</p></div>
-          <div class="filter-group"><h3>2. Route</h3><p>Go forwards the top topic and its database name.</p></div>
-          <div class="filter-group"><h3>3. Search</h3><p>Rust searches stored records and Common Crawl metadata.</p></div>
-          <button class="clear" id="clearSearch" type="button">Clear Search</button>
-        </div>
-      </aside>
-      <div>
-        <div class="toolbar"><span id="resultCount">Enter a question to search.</span><div class="viewbuttons">Source: your API</div></div>
-        <div id="status" class="status-message" role="status" hidden></div>
-        <section class="analysis-panel" id="analysisPanel" aria-live="polite">
-          <div class="analysis-title"><span>🧠 Query understanding</span><small>BGE embedding · 200 topics</small></div>
-          <div class="analysis-fields">
-            <div class="analysis-field"><span>Intent</span><strong id="detailIntent">—</strong></div>
-            <div class="analysis-field"><span>Selected sector</span><strong id="detailTopic">—</strong></div>
-            <div class="analysis-field"><span>Category</span><strong id="detailCategory">—</strong></div>
-            <div class="analysis-field"><span>Database searched</span><strong id="detailDatabase">—</strong></div>
+        <div class="composer-area"><div class="composer-inner">
+          <div class="mode-switch" role="group" aria-label="Search action">
+            <button class="mode-button selected" type="button" data-mode="search" aria-pressed="true">Search</button>
+            <button class="mode-button" type="button" data-mode="extract" aria-pressed="false">Extract</button>
+            <button class="mode-button" type="button" data-mode="crawl" aria-pressed="false">Crawl</button>
+            <button class="mode-button" type="button" data-mode="ai_answer" aria-pressed="false">✦ AI Answer</button>
           </div>
+          <label class="action-target" id="crawlTopicRow" hidden><span>Destination topic database</span><select id="crawlTopicSelect"><option value="">Loading topics…</option></select></label>
+          <label class="action-target" id="targetRow" hidden><span id="targetLabel">Target</span><input id="targetInput" type="text" autocomplete="off"></label>
+          <div class="chips" id="sectorChips" role="group" aria-label="Sector selection">
+            <button class="chip selected" type="button" data-sector="auto" aria-pressed="true"><span class="ico">✦</span>Auto detect</button>
+            <button class="chip techchip" type="button" data-sector="technology" aria-pressed="false"><span class="ico">▣</span>Technology</button>
+            <button class="chip healthchip" type="button" data-sector="health" aria-pressed="false"><span class="ico">♥</span>Health</button>
+          </div>
+          <form class="search" id="searchForm"><span class="search-icon">⌕</span><input id="query" type="search" placeholder="Ask a question or search a topic…" aria-label="Ask SearchEngine" required autocomplete="off"><button id="searchButton" type="submit">Search <span>➜</span></button></form>
+          <p class="composer-note" id="composerNote">Search indexed pages and discover matching Common Crawl URLs.</p>
+        </div></div>
+      </section>
+      <aside class="rightcol context-pane" id="contextPane" aria-label="Query analysis">
+        <section class="analysis-panel" id="analysisPanel" aria-live="polite">
+          <div class="analysis-title"><span>✦ Query understanding</span><small>BGE · 200 topics</small></div>
+          <div class="analysis-fields"><div class="analysis-field"><span>Intent</span><strong id="detailIntent">—</strong></div><div class="analysis-field"><span>Selected topic</span><strong id="detailTopic">—</strong></div><div class="analysis-field"><span>Category</span><strong id="detailCategory">—</strong></div><div class="analysis-field"><span>Database</span><strong id="detailDatabase">—</strong></div></div>
           <div class="analysis-ranked"><h3>Top embedding matches</h3><div class="match-list" id="detailMatches"></div></div>
         </section>
-        <div class="results" id="results"><div class="empty">Your real search results will appear here.</div></div>
-      </div>
-      <aside class="rightcol">
-        <div class="panel">
-          <div class="summary-head">◉　Search Summary</div>
-          <div class="summary-body">
-            <div class="stat"><span>Query</span><b class="summary-value" id="summaryQuery">—</b></div>
-            <div class="stat"><span>Intent</span><b class="summary-value" id="summaryIntent">—</b></div>
-            <div class="stat"><span>Routing group</span><b class="summary-value" id="summarySector">—</b></div>
-            <div class="stat"><span>Topic</span><b class="summary-value" id="summaryTopic">—</b></div>
-            <div class="stat"><span>Category</span><b class="summary-value" id="summaryCategory">—</b></div>
-            <div class="stat"><span>Database</span><b class="summary-value" id="summaryDatabase">—</b></div>
-            <div class="verified">Top embedding matches</div>
-            <div class="match-list" id="topMatches"><span class="summary-value">—</span></div>
-            <div class="verified">Query keywords</div>
-            <div class="keyword-list" id="summaryKeywords"></div>
-            <div class="stat"><span>Results</span><b class="summary-value" id="summaryCount">0</b></div>
-            <div class="verified" id="summarySource">Results are provided by your running search services.</div>
-          </div>
-        </div>
-        <div class="panel features"><h3>Project services</h3><div>Python · query analysis</div><div>Go · service routing</div><div>Rust · database and crawl</div></div>
-        <div class="rocket">🚀　SearchEngine<small>200 embedding-classified topics</small></div>
+        <div class="panel"><div class="summary-head">◉　Search details</div><div class="summary-body">
+          <div class="stat"><span>Query</span><b class="summary-value" id="summaryQuery">—</b></div><div class="stat"><span>Intent</span><b class="summary-value" id="summaryIntent">—</b></div><div class="stat"><span>Routing group</span><b class="summary-value" id="summarySector">—</b></div><div class="stat"><span>Topic</span><b class="summary-value" id="summaryTopic">—</b></div><div class="stat"><span>Category</span><b class="summary-value" id="summaryCategory">—</b></div><div class="stat"><span>Database</span><b class="summary-value" id="summaryDatabase">—</b></div>
+          <div class="verified">Query keywords</div><div class="keyword-list" id="summaryKeywords"></div><div class="stat"><span>Results</span><b class="summary-value" id="summaryCount">0</b></div><div class="verified" id="summarySource">Results are provided by your running search services.</div>
+        </div></div>
       </aside>
-    </section>
+    </div>
   </main>
 </div>
 <script>
@@ -96,16 +441,162 @@
 const form=document.querySelector('#searchForm');
 const input=document.querySelector('#query');
 const button=document.querySelector('#searchButton');
-const results=document.querySelector('#results');
-const statusBox=document.querySelector('#status');
+const targetInput=document.querySelector('#targetInput');
+const targetRow=document.querySelector('#targetRow');
+const targetLabel=document.querySelector('#targetLabel');
+const crawlTopicRow=document.querySelector('#crawlTopicRow');
+const crawlTopicSelect=document.querySelector('#crawlTopicSelect');
+const sectorChips=document.querySelector('#sectorChips');
+const composerNote=document.querySelector('#composerNote');
+let activeTurn=null;
+const chatMessages=document.querySelector('#chatMessages');
+const chatScroll=document.querySelector('#chatScroll');
+const welcomeState=document.querySelector('#welcomeState');
+const chatHistory=document.querySelector('#chatHistory');
+const contextPane=document.querySelector('#contextPane');
+const contextTemplate=contextPane.innerHTML;
+const sessions=[];
+let sessionCounter=0;
+let activeSession=null;
 let selectedSector=null;
 let progressTimer=null;
+let pendingSearchTurn=null;
+let activeMode='search';
 const progressStages=['Embedding your query…','Comparing your query with 200 sector descriptions…','Selecting a topic database and gathering search results…'];
 
-function setStatus(message='',isError=false){
-  statusBox.textContent=message;
-  statusBox.hidden=!message;
-  statusBox.classList.toggle('error',isError);
+function setStatus(message='',isError=false,target=activeTurn?.statusBox){
+  if(!target)return;
+  target.textContent=message;
+  target.hidden=!message;
+  target.classList.toggle('error',isError);
+}
+function renderChatHistory(){
+  chatHistory.replaceChildren();
+  for(const session of sessions){
+    const item=document.createElement('button');item.type='button';item.className='history-item'+(session===activeSession?' active':'');
+    item.textContent=session.title;item.title=session.title;item.setAttribute('aria-current',session===activeSession?'true':'false');
+    item.disabled=Boolean(pendingSearchTurn);
+    item.addEventListener('click',()=>selectSession(session));chatHistory.append(item);
+  }
+}
+function setSearchLocked(turn,locked){
+  if(locked)pendingSearchTurn=turn;
+  else if(pendingSearchTurn===turn)pendingSearchTurn=null;
+  const disabled=Boolean(pendingSearchTurn);
+  button.disabled=disabled;
+  const labels={search:'Search',extract:'Extract',crawl:'Crawl',ai_answer:'AI Answer'};
+  button.innerHTML=disabled?'Working…':`${labels[activeMode]||'Search'} <span>➜</span>`;
+  input.disabled=disabled;
+  targetInput.disabled=disabled;
+  crawlTopicSelect.disabled=disabled;
+  document.querySelector('#clearSearch').disabled=disabled;
+  document.querySelectorAll('[data-sector],[data-query],[data-mode]').forEach(control=>{control.disabled=disabled;});
+  renderChatHistory();
+}
+function setMode(mode){
+  if(pendingSearchTurn||!['search','extract','crawl','ai_answer'].includes(mode))return;
+  activeMode=mode;
+  document.querySelectorAll('[data-mode]').forEach(control=>{
+    const selected=control.dataset.mode===mode;
+    control.classList.toggle('selected',selected);
+    control.setAttribute('aria-pressed',String(selected));
+  });
+  const queryMode=mode==='search'||mode==='ai_answer';
+  targetRow.hidden=queryMode;
+  crawlTopicRow.hidden=queryMode;
+  sectorChips.hidden=!queryMode;
+  document.querySelector('#searchForm').classList.toggle('crawl-mode',mode==='crawl');
+  document.querySelector('#searchForm').classList.toggle('action-mode',!queryMode);
+  input.required=queryMode;
+  if(mode==='extract'){
+    targetLabel.textContent='Webpage URL';
+    targetInput.placeholder='https://example.org/article';
+    targetInput.setAttribute('aria-label','Webpage URL to extract');
+    input.placeholder='';
+    button.innerHTML='Extract <span>➜</span>';
+    composerNote.textContent='Enter a public webpage and choose a topic. SearchEngine extracts the live page and saves its headings, useful text, and links in that topic database.';
+  }else if(mode==='crawl'){
+    targetLabel.textContent='Website seed URL or domain';
+    targetInput.placeholder='https://en.wikipedia.org/wiki/Kabaddi';
+    targetInput.setAttribute('aria-label','Website seed URL or domain to crawl');
+    input.placeholder='';
+    button.innerHTML='Crawl <span>➜</span>';
+    composerNote.textContent='Enter a public website and choose a destination topic. SearchEngine fetches the live site, follows same-site links, and saves up to 15 pages in that topic database.';
+  }else if(mode==='ai_answer'){
+    input.placeholder='Ask a question for a source-backed answer…';
+    button.innerHTML='AI Answer <span>➜</span>';
+    composerNote.textContent='BGE selects the topic database and checks saved pages first. Gemini can request a live crawl or page extraction if more evidence is needed.';
+  }else{
+    input.placeholder='Ask a question or search a topic…';
+    button.innerHTML='Search <span>➜</span>';
+    composerNote.textContent='Search indexed pages and discover matching Common Crawl URLs.';
+  }
+}
+function appendActionResult(turn,title,lines,url){
+  const card=document.createElement('section');card.className='action-result';
+  const heading=document.createElement('h3');heading.textContent=title;card.append(heading);
+  if(url){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=url;card.append(link);}
+  for(const line of lines||[]){const paragraph=document.createElement('p');paragraph.textContent=String(line);card.append(paragraph);}
+  turn.results.replaceChildren(card);
+}
+function renderExtractResult(turn,payload,fallbackUrl){
+  const card=document.createElement('section');card.className='action-result extract-result';
+  const heading=document.createElement('h3');heading.textContent='Live webpage extracted and saved';card.append(heading);
+  const link=document.createElement('a');link.href=payload.url||fallbackUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=payload.url||fallbackUrl;card.append(link);
+  if(payload.title){const title=document.createElement('h4');title.textContent=payload.title;card.append(title);}
+  if(payload.description){const description=document.createElement('p');description.className='extract-description';description.textContent=payload.description;card.append(description);}
+  const headings=Array.isArray(payload.headings)?payload.headings:[];
+  if(headings.length){const section=document.createElement('div');section.className='extract-section';const label=document.createElement('h4');label.textContent='Page headings';section.append(label);const list=document.createElement('ul');for(const value of headings.slice(0,40)){const item=document.createElement('li');item.textContent=String(value);list.append(item);}section.append(list);card.append(section);}
+  const lines=Array.isArray(payload.top_lines)?payload.top_lines:[];
+  if(lines.length){const section=document.createElement('div');section.className='extract-section';const label=document.createElement('h4');label.textContent='Useful page content';section.append(label);for(const value of lines.slice(0,30)){const paragraph=document.createElement('p');paragraph.textContent=String(value);section.append(paragraph);}card.append(section);}
+  const links=Array.isArray(payload.related_links)?payload.related_links:[];
+  if(links.length){const section=document.createElement('div');section.className='extract-section';const label=document.createElement('h4');label.textContent=`Page links (${links.length})`;section.append(label);const list=document.createElement('ul');for(const entry of links.slice(0,20)){const href=safePageUrl(entry?.url||'');if(!href)continue;const item=document.createElement('li');const anchor=document.createElement('a');anchor.href=href;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=String(entry.anchor_text||href);item.append(anchor);list.append(item);}section.append(list);card.append(section);}
+  if(payload.embedding_error){const note=document.createElement('p');note.className='candidate-note';note.textContent='Page text was saved, but vector indexing reported an issue: '+String(payload.embedding_error);card.append(note);}
+  turn.results.replaceChildren(card);
+}
+function createSession(focus=true){
+  if(pendingSearchTurn)return;
+  stopLoading();
+  const session={id:++sessionCounter,title:'New chat',turns:[],latestTurn:null,latestPayload:null,latestQuery:''};
+  sessions.unshift(session);activeSession=session;activeTurn=null;
+  chatMessages.replaceChildren();welcomeState.hidden=false;input.value='';
+  contextPane.innerHTML=contextTemplate;contextPane.classList.remove('visible');
+  button.disabled=false;button.innerHTML='Search <span>➜</span>';
+  renderChatHistory();if(focus)input.focus();
+}
+function selectSession(session){
+  if(pendingSearchTurn)return;
+  if(session===activeSession)return;
+  stopLoading();activeSession=session;activeTurn=session.latestTurn;
+  chatMessages.replaceChildren(...session.turns.map(turn=>turn.node));
+  welcomeState.hidden=session.turns.length>0;
+  contextPane.innerHTML=contextTemplate;contextPane.classList.remove('visible');
+  if(session.latestAIAnswer&&session.latestTurn)renderAIAnswer(session.latestTurn,session.latestQuery,session.latestAIAnswer);
+  else if(session.latestPayload&&session.latestTurn)renderResponse(session.latestPayload,session.latestQuery,session.latestTurn);
+  renderChatHistory();
+  const last=session.turns.at(-1);if(last)last.node.scrollIntoView({behavior:'smooth',block:'end'});
+}
+function beginTurn(query){
+  welcomeState.hidden=true;
+  const turnNode=document.createElement('article');turnNode.className='chat-turn';
+  const user=document.createElement('div');user.className='user-message';user.textContent=query;
+  const assistant=document.createElement('div');assistant.className='assistant-message';
+  const avatar=document.createElement('div');avatar.className='assistant-avatar';avatar.textContent='✦';avatar.setAttribute('aria-hidden','true');
+  const content=document.createElement('div');content.className='assistant-content';
+  const label=document.createElement('div');label.className='answer-label';label.textContent='SearchEngine';
+  const inlineAnalysis=document.createElement('section');inlineAnalysis.className='inline-analysis';inlineAnalysis.hidden=true;inlineAnalysis.setAttribute('aria-label','Query understanding');
+  const statusBox=document.createElement('div');statusBox.className='status-message';statusBox.setAttribute('role','status');statusBox.hidden=true;
+  const toolbar=document.createElement('div');toolbar.className='toolbar';const resultCountEl=document.createElement('span');resultCountEl.className='result-count';resultCountEl.textContent='Preparing your search…';toolbar.append(resultCountEl);
+  const results=document.createElement('div');results.className='results';
+  content.append(label,inlineAnalysis,statusBox,toolbar,results);assistant.append(avatar,content);turnNode.append(user,assistant);chatMessages.append(turnNode);
+  const turn={node:turnNode,inlineAnalysis,statusBox,resultCountEl,results,session:activeSession};
+  activeSession.turns.push(turn);activeSession.latestTurn=turn;
+  activeSession.latestQuery=query;activeSession.latestPayload=null;
+  if(activeSession.title==='New chat')activeSession.title=query.length>38?query.slice(0,35)+'…':query;
+  sessions.splice(sessions.indexOf(activeSession),1);sessions.unshift(activeSession);renderChatHistory();
+  activeTurn=turn;
+  turnNode.scrollIntoView({behavior:'smooth',block:'end'});
+  return turn;
 }
 function safePageUrl(value){
   try{const parsed=new URL(value);return ['http:','https:'].includes(parsed.protocol)?parsed.href:null}catch{return null}
@@ -124,20 +615,132 @@ function renderMatches(container,matches){
   }
   if(!container.children.length){const none=document.createElement('span');none.textContent='No topic scores returned.';container.append(none);}
 }
-function showLoading(){
+function renderInlineAnalysis(turn,analysis,query,result,payload){
+  const panel=turn.inlineAnalysis;
+  if(!panel)return;
+  const topic=String(analysis.topic||'—');
+  const category=String(analysis.category||analysis.sector_family||'—');
+  const database=String(analysis.database_name||'—');
+  const intent=String(analysis.intent||'—');
+  const routing=String(analysis.sector_group||analysis.sector||result.sector||'—');
+  const similarity=analysis.topic_similarity==null?NaN:Number(analysis.topic_similarity);
+  const matches=Array.isArray(analysis.top_matches)?analysis.top_matches:[];
+  const keywords=Array.isArray(analysis.keywords)?analysis.keywords:[];
+  const websites=Array.isArray(result.websites)?result.websites:[];
+  const urls=Array.isArray(result.candidate_urls)?result.candidate_urls:[];
+  const domains=Array.isArray(result.candidate_domains)?result.candidate_domains:[];
+  panel.replaceChildren();
+
+  const head=document.createElement('div');head.className='inline-analysis-head';
+  const titleWrap=document.createElement('div');
+  const title=document.createElement('div');title.className='inline-analysis-title';
+  const spark=document.createElement('span');spark.className='inline-analysis-spark';spark.textContent='✦';
+  const titleText=document.createElement('span');titleText.textContent='Query understanding';title.append(spark,titleText);
+  const caption=document.createElement('div');caption.className='inline-analysis-caption';caption.textContent='Embedding-based routing across 200 topics';
+  titleWrap.append(title,caption);
+  const model=document.createElement('span');model.className='inline-model-badge';model.textContent='BGE · 200 topics';
+  head.append(titleWrap,model);panel.append(head);
+
+  const fields=document.createElement('div');fields.className='inline-analysis-fields';
+  const addField=(label,value,withScore=false)=>{
+    const field=document.createElement('div');field.className='inline-analysis-field';
+    const captionEl=document.createElement('span');captionEl.textContent=label;
+    const strong=document.createElement('strong');strong.textContent=value;
+    field.append(captionEl,strong);
+    if(withScore&&Number.isFinite(similarity)){
+      const score=document.createElement('div');score.className='inline-topic-score';
+      const scoreLabel=document.createElement('span');scoreLabel.textContent=`${Math.round(similarity*100)}% match`;
+      const track=document.createElement('span');track.className='inline-topic-track';
+      const fill=document.createElement('span');fill.className='inline-topic-fill';fill.style.width=`${Math.max(0,Math.min(100,similarity*100))}%`;
+      track.append(fill);score.append(scoreLabel,track);field.append(score);
+    }
+    fields.append(field);
+  };
+  addField('Intent',intent);
+  addField('Selected topic',topic,true);
+  addField('Category',category);
+  addField('Database',database);
+  panel.append(fields);
+
+  const ranked=document.createElement('div');ranked.className='inline-match-section';
+  const rankedTitle=document.createElement('h3');rankedTitle.className='inline-match-heading';rankedTitle.textContent='✧ Top embedding matches';
+  const rankedList=document.createElement('div');rankedList.className='match-list';
+  ranked.append(rankedTitle,rankedList);panel.append(ranked);
+  renderMatches(rankedList,matches.slice(0,3));
+  [...rankedList.querySelectorAll('.match-row')].forEach((row,index)=>row.style.setProperty('--match-order',String(index)));
+
+  const details=document.createElement('details');details.className='inline-search-details';
+  const summary=document.createElement('summary');summary.textContent='Search details';details.append(summary);
+  const detailGrid=document.createElement('div');detailGrid.className='inline-detail-grid';
+  const addDetail=(label,value)=>{const item=document.createElement('div');item.className='inline-detail';const name=document.createElement('span');name.textContent=label;const text=document.createElement('strong');text.textContent=String(value||'—');item.append(name,text);detailGrid.append(item);};
+  addDetail('Query',analysis.original_query||query);
+  addDetail('Intent',intent);
+  addDetail('Routing group',routing);
+  addDetail('Topic',Number.isFinite(similarity)?`${topic} (${Math.round(similarity*100)}% similarity)`:topic);
+  addDetail('Category',category);
+  addDetail('Database',database);
+  addDetail('Results',`${websites.length} websites · ${urls.length} candidate URLs · ${domains.length} domains`);
+  addDetail('Source',result.source||payload.discovery?.method||'search service');
+  details.append(detailGrid);
+  if(keywords.length){
+    const keywordList=document.createElement('div');keywordList.className='inline-keywords';
+    for(const keyword of keywords){const chip=document.createElement('span');chip.className='inline-keyword';chip.textContent=String(keyword);keywordList.append(chip);}
+    details.append(keywordList);
+  }
+  panel.append(details);
+  panel.hidden=false;
+}
+function showLoading(turn){
   document.querySelector('#analysisPanel').classList.remove('visible');
-  let stage=0;setStatus(progressStages[stage]);
+  if(turn.session===activeSession)contextPane.classList.remove('visible');
+  let stage=0;setStatus(progressStages[stage],false,turn.statusBox);
   const card=document.createElement('div');card.className='loading-card';
   const spinner=document.createElement('span');spinner.className='loader';spinner.setAttribute('aria-hidden','true');
   const copy=document.createElement('div');
-  const title=document.createElement('div');title.className='loading-title';title.textContent='Understanding your question';
-  const subtitle=document.createElement('div');subtitle.className='loading-subtitle';subtitle.textContent='The top topic and database will appear in Search Summary.';
+  const title=document.createElement('div');title.className='loading-title';title.textContent=turn.aiAnswer?'Preparing your AI answer':'Understanding your question';
+  const subtitle=document.createElement('div');subtitle.className='loading-subtitle';subtitle.textContent=turn.aiAnswer?'BGE is checking saved pages first. Gemini will choose live Crawl or Extract only if needed.':'Classifying your query and selecting the best topic database.';
   const skeleton=document.createElement('div');skeleton.className='loading-skeleton';
-  copy.append(title,subtitle,skeleton);card.append(spinner,copy);results.replaceChildren(card);
-  progressTimer=setInterval(()=>{stage=(stage+1)%progressStages.length;setStatus(progressStages[stage]);},1500);
+  copy.append(title,subtitle,skeleton);card.append(spinner,copy);turn.results.replaceChildren(card);
+  progressTimer=setInterval(()=>{if(turn.discoveryNotice)return;stage=(stage+1)%progressStages.length;setStatus(progressStages[stage],false,turn.statusBox);},1500);
 }
 function stopLoading(){if(progressTimer){clearInterval(progressTimer);progressTimer=null;}}
-function makeCard(item,{candidate=false,sector=''}={}){
+function renderAIAnswer(turn,query,payload){
+  if(!turn)return;
+  const analysis=payload.analysis||{};
+  const sources=Array.isArray(payload.sources)?payload.sources:[];
+  renderInlineAnalysis(turn,analysis,query,{websites:sources,candidate_urls:[],candidate_domains:[],source:'AI Answer'}, {analysis,discovery:{method:'Gemini tool-assisted retrieval'},results:{source:'AI Answer'}});
+  const card=document.createElement('section');card.className='ai-answer-card';
+  const eyebrow=document.createElement('div');eyebrow.className='ai-answer-eyebrow';eyebrow.textContent='✦ AI Answer';card.append(eyebrow);
+  const answer=document.createElement('div');answer.className='ai-answer-text';answer.textContent=String(payload.answer||'No answer was returned.');card.append(answer);
+  if(sources.length){
+    const sourceSection=document.createElement('section');sourceSection.className='ai-answer-sources';
+    const heading=document.createElement('h3');heading.textContent=`Sources (${sources.length})`;sourceSection.append(heading);
+    const list=document.createElement('ol');
+    for(const source of sources){
+      const item=document.createElement('li');
+      const link=document.createElement('a');const href=safePageUrl(source.url||'');
+      if(href){link.href=href;link.target='_blank';link.rel='noopener noreferrer';}
+      link.textContent=`[${String(source.source_id||'S?')}] ${String(source.title||source.domain||source.url||'Source')}`;item.append(link);
+      if(source.excerpt){const excerpt=document.createElement('p');excerpt.textContent=String(source.excerpt);item.append(excerpt);}
+      list.append(item);
+    }
+    sourceSection.append(list);card.append(sourceSection);
+  }
+  const tools=Array.isArray(payload.tools_used)?payload.tools_used:[];
+  if(tools.length){
+    const details=document.createElement('details');details.className='ai-answer-steps';
+    const summary=document.createElement('summary');summary.textContent='How this answer was prepared';details.append(summary);
+    const names={search_index:'Searched the selected topic database',crawl_site:'Crawled a relevant candidate website',extract_page:'Extracted and saved page content'};
+    const list=document.createElement('ul');for(const name of tools){const item=document.createElement('li');item.textContent=names[name]||String(name);list.append(item);}details.append(list);card.append(details);
+  }
+  turn.results.replaceChildren(card);
+  turn.resultCountEl.textContent=`AI answer · ${sources.length} source${sources.length===1?'':'s'} · ${String(payload.database||analysis.database_name||'topic database')}`;
+  turn.aiAnswerPayload=payload;
+  turn.session.latestAIAnswer=payload;
+  turn.session.latestPayload=null;
+  turn.session.latestQuery=query;
+}
+function makeCard(item,{candidate=false,sector='',source='common_crawl'}={}){
   const domain=String(item.domain||'').trim();
   const pageUrl=safePageUrl(item.url||'');
   const fallbackUrl=domain?safePageUrl('https://'+domain):null;
@@ -145,8 +748,9 @@ function makeCard(item,{candidate=false,sector=''}={}){
   const thumb=document.createElement('div');thumb.className='thumb '+(sector==='health'?'food':'cloud');thumb.textContent=sector==='health'?'♡':'⌕';card.append(thumb);
   const copy=document.createElement('div');copy.className='result-copy';
   const title=document.createElement('h2');title.textContent=String(item.title||domain||'Search result');copy.append(title);
-  const badges=document.createElement('div');badges.className='badges';badges.append(makeBadge(candidate?'Candidate domain':'Common Crawl URL'),makeBadge(sector||'unknown sector',true));copy.append(badges);
-  const description=document.createElement('p');description.textContent=String(item.snippet||item.description||(candidate?'A candidate domain was discovered; no matching page URL was returned yet.':'Archived URL metadata found. Page text has not been extracted.'));copy.append(description);
+  const live=source==='live_web';
+  const badges=document.createElement('div');badges.className='badges';badges.append(makeBadge(candidate?'Candidate domain':live?'Live crawled page':'Common Crawl URL'),makeBadge(sector||'unknown sector',true));copy.append(badges);
+  const description=document.createElement('p');description.textContent=String(item.snippet||item.description||(candidate?'A candidate domain was discovered; no matching page URL was returned yet.':live?'Page text and headings were extracted from the live website.':'Archived URL metadata found. Page text has not been extracted.'));copy.append(description);
   const urlLabel=document.createElement('div');urlLabel.className='url';
   const href=pageUrl||safePageUrl(item.example_url||'')||fallbackUrl;
   if(href){const link=document.createElement('a');link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=pageUrl||('Open '+domain);urlLabel.append(link)}else{urlLabel.textContent=String(item.url||domain||'URL unavailable')}
@@ -166,11 +770,12 @@ function makeCard(item,{candidate=false,sector=''}={}){
   }
   card.append(copy);
   const score=document.createElement('div');score.className='score';
-  const scoreText=document.createElement('div');scoreText.textContent='Source';const source=document.createElement('strong');source.textContent=candidate?'Candidate':'Common Crawl';scoreText.append(source);score.append(scoreText);
+  const scoreText=document.createElement('div');scoreText.textContent='Source';const sourceLabel=document.createElement('strong');sourceLabel.textContent=candidate?'Candidate':live?'Live website':'Common Crawl';scoreText.append(sourceLabel);score.append(scoreText);
   const domainBox=document.createElement('div');domainBox.className='domain';domainBox.textContent='◎ Domain\n'+(domain||'unknown');score.append(domainBox);card.append(score);
   return card;
 }
-function renderResponse(payload,query){
+function renderResponse(payload,query,turn=activeTurn){
+  if(!turn)return;
   const analysis=payload.analysis||{};
   const result=payload.results||{};
   const websites=Array.isArray(result.websites)?result.websites:[];
@@ -189,39 +794,51 @@ function renderResponse(payload,query){
   }
   const candidateURLs=[...candidateURLMap.values()];
   const sector=String(analysis.sector_group||result.sector||'');
-  results.replaceChildren();
+  turn.results.replaceChildren();
+  renderInlineAnalysis(turn,analysis,query,result,payload);
   if(websites.length){
     const section=document.createElement('section');section.className='result-section';
     const heading=document.createElement('h2');heading.className='result-section-title';heading.textContent=`Website results (${websites.length})`;section.append(heading);
-    websites.forEach(item=>section.append(makeCard(item,{sector:String(item.category||sector)})));
-    results.append(section);
+    websites.forEach(item=>section.append(makeCard(item,{sector:String(item.category||sector),source:result.source})));
+    turn.results.append(section);
   }
   if(candidateURLs.length){
     const section=document.createElement('section');section.className='result-section';
     const heading=document.createElement('h2');heading.className='result-section-title';heading.textContent=`Candidate page URLs (${candidateURLs.length})`;section.append(heading);
-    const note=document.createElement('p');note.className='candidate-note';note.textContent='These URLs match the Common Crawl URL index. The Rust crawl is checking archived page content and extracting related links.';section.append(note);
+    const note=document.createElement('p');note.className='candidate-note';
+    note.textContent=result.source==='live_web'
+      ? 'These links were extracted from the live seed page. The crawler follows same-site links, saves up to 15 pages, and stores their headings and useful text in the selected topic database.'
+      : payload.discovery?.extraction_status==='completed'
+      ? 'Archived page text has been extracted, embedded, and saved in this topic database for later searches.'
+      : candidateURLs.some(entry=>entry.discovery_source==='rag_url_hint')
+      ? 'These are relevant RAG page URLs from GeeksforGeeks and Wikipedia. Rust is checking CDXJ for archived captures, then it will extract and save the page text and related links.'
+      : 'These URLs match the Common Crawl URL index. Rust is checking the archived captures and will save matching page text for later searches.';
+    section.append(note);
     candidateURLs.forEach(entry=>{
       const card=document.createElement('article');card.className='result-card';
       const copy=document.createElement('div');copy.className='result-copy';
       const title=document.createElement('h2');title.textContent=String(entry.domain||new URL(entry.url).hostname);copy.append(title);
       const link=document.createElement('a');link.href=entry.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=entry.url;link.className='url';copy.append(link);
-      const source=document.createElement('p');source.textContent=`Candidate URL · ${String(entry.discovery_source||'Common Crawl index')}`;copy.append(source);
+      const source=document.createElement('p');source.textContent=`${result.source==='live_web'?'Discovered live link':'Candidate URL'} · ${String(entry.discovery_source||'Common Crawl index')}`;copy.append(source);
       card.append(copy);section.append(card);
     });
-    results.append(section);
+    turn.results.append(section);
   }
   if(candidateList.length){
     const section=document.createElement('section');section.className='result-section';
     const heading=document.createElement('h2');heading.className='result-section-title';heading.textContent=`Candidate domains (${candidateList.length})`;section.append(heading);
     const note=document.createElement('p');note.className='candidate-note';note.textContent='Candidates are domains suggested for this query. They are shown separately from domains with returned page URLs.';section.append(note);
     candidateList.forEach(item=>section.append(makeCard(item,{candidate:true,sector})));
-    results.append(section);
+    turn.results.append(section);
   }
-  if(!websites.length&&!candidateList.length){
-    const empty=document.createElement('div');empty.className='empty';empty.textContent=String(result.message||'No matching pages were returned. Try another question.');results.append(empty);
+  if(!websites.length&&!candidateList.length&&!candidateURLs.length){
+    const empty=document.createElement('div');empty.className='empty';empty.textContent=String(result.message||'No matching pages were returned. Try another question.');turn.results.append(empty);
   }
   const count=websites.length;
-  document.querySelector('#resultCount').textContent=`${count} website result${count===1?'':'s'} · ${candidateURLs.length} candidate URL${candidateURLs.length===1?'':'s'} · ${candidateList.length} candidate domain${candidateList.length===1?'':'s'}`;
+  turn.resultCountEl.textContent=`${count} website result${count===1?'':'s'} · ${candidateURLs.length} candidate URL${candidateURLs.length===1?'':'s'} · ${candidateList.length} candidate domain${candidateList.length===1?'':'s'}`;
+  if(turn===turn.session.latestTurn){turn.session.latestPayload=payload;turn.session.latestQuery=query;}
+  if(turn.session!==activeSession||turn!==turn.session.latestTurn)return;
+  document.querySelector('#contextPane').classList.add('visible');
   document.querySelector('#summaryQuery').textContent=String(analysis.original_query||query||'—');
   document.querySelector('#summaryIntent').textContent=String(analysis.intent||'—');
   document.querySelector('#summarySector').textContent=sector||'—';
@@ -231,7 +848,6 @@ function renderResponse(payload,query){
   document.querySelector('#summaryCategory').textContent=String(analysis.category||analysis.sector_family||'—');
   document.querySelector('#summaryDatabase').textContent=String(analysis.database_name||'—');
   const matches=Array.isArray(analysis.top_matches)?analysis.top_matches:[];
-  renderMatches(document.querySelector('#topMatches'),matches);
   document.querySelector('#detailIntent').textContent=String(analysis.intent||'—');
   document.querySelector('#detailTopic').textContent=topic;
   document.querySelector('#detailCategory').textContent=String(analysis.category||analysis.sector_family||'—');
@@ -245,48 +861,212 @@ function renderResponse(payload,query){
   document.querySelector('#summarySource').textContent=`Search source: ${source}. ${String(result.status||'')}`.trim();
 }
 async function submitSearch(query){
-  stopLoading();showLoading();
+  if(pendingSearchTurn)return;
+  stopLoading();
+  const turn=beginTurn(query);activeTurn=turn;showLoading(turn);
+  setSearchLocked(turn,true);
+  let backgroundPending=false;
+  const discoveryNoticeTimer=setTimeout(()=>{
+    if(turn.session===activeSession&&turn===activeSession.latestTurn){
+      turn.discoveryNotice=true;
+      setStatus('Still searching. SearchEngine checked the selected topic database first. Common Crawl is now finding query-matched domains and URLs; matching page data will be indexed as it arrives. Other searches are paused until this search finishes.',false,turn.statusBox);
+    }
+  },7000);
   button.disabled=true;button.textContent='Searching…';
-  document.querySelector('#resultCount').textContent='Searching…';
+  turn.resultCountEl.textContent='Searching…';
   try{
     const body={query};if(selectedSector)body.sector=selectedSector;
     const response=await fetch('/api/v1/query/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const payload=await response.json().catch(()=>({detail:'The API returned a non-JSON response.'}));
     if(!response.ok)throw new Error(payload.detail||`Search failed (${response.status}). Check the Python, Go, and Rust service windows.`);
-    renderResponse(payload,query);
+    renderResponse(payload,query,turn);
     const jobId=Number(payload.results?.crawl_job_id);
-    if(Number.isInteger(jobId)&&jobId>0){setStatus('Candidate domains and page URLs are shown. Rust is checking archived page content and related links…');void pollCrawlJob(jobId,payload,query);}
-    else setStatus('Search complete.');
-  }catch(error){setStatus(error.message||'Could not reach the search API. Confirm the services are running.',true);results.replaceChildren();const empty=document.createElement('div');empty.className='empty';empty.textContent='Search failed. Check the service windows for the first error.';results.append(empty);document.querySelector('#resultCount').textContent='Search failed';}
-  finally{stopLoading();button.disabled=false;button.innerHTML='Search <span>➜</span>';}
+    if(Number.isInteger(jobId)&&jobId>0){backgroundPending=true;setStatus('Checking archived pages and related links in the background…',false,turn.statusBox);void pollCrawlJob(jobId,payload,query,turn);}
+    else if(payload.discovery?.job_id&&['queued','running'].includes(payload.discovery.status)){
+      backgroundPending=true;
+      turn.resultCountEl.textContent='Query understood · finding domains';
+      setStatus('Your query is classified and routed to its topic database. Common Crawl is finding matching domains and URLs; discovered pages will be indexed as the job progresses. Other searches are paused until it completes.',false,turn.statusBox);
+      void pollDiscoveryJob(String(payload.discovery.job_id),payload,query,turn);
+    }
+    else if(payload.discovery?.status==='unavailable')setStatus(String(payload.discovery.message||'Common Crawl discovery is unavailable. Retry shortly.'),true,turn.statusBox);
+    else setStatus(String(payload.discovery?.message||payload.results?.background_discovery?.message||'Search complete.'),false,turn.statusBox);
+  }catch(error){setStatus(error.message||'Could not reach the search API. Confirm the Python, Go, and Rust services are running.',true,turn.statusBox);turn.results.replaceChildren();const empty=document.createElement('div');empty.className='empty';empty.textContent='Search failed. Check the service windows for the first error.';turn.results.append(empty);turn.resultCountEl.textContent='Search failed';}
+  finally{clearTimeout(discoveryNoticeTimer);turn.discoveryNotice=false;stopLoading();if(!backgroundPending)setSearchLocked(turn,false);}
 }
-async function pollCrawlJob(jobId,payload,query){
+async function submitAIAnswer(query){
+  if(pendingSearchTurn)return;
+  stopLoading();
+  const turn=beginTurn(query);turn.aiAnswer=true;activeTurn=turn;showLoading(turn);setSearchLocked(turn,true);
+  button.disabled=true;button.textContent='Thinking…';turn.resultCountEl.textContent='Preparing an evidence-based answer…';
+  setStatus('BGE is classifying your question. Gemini will then use the existing search, crawl, and extract tools as needed.',false,turn.statusBox);
+  try{
+    const body={query};if(selectedSector)body.sector=selectedSector;
+    const response=await fetch('/api/v1/query/ai-answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const payload=await response.json().catch(()=>({detail:'The API returned a non-JSON response.'}));
+    if(!response.ok)throw new Error(payload.detail||`AI Answer failed (${response.status}). Check the Python, Go, and Rust service windows.`);
+    renderAIAnswer(turn,query,payload);
+    setStatus(payload.sources?.length?`Answer grounded in ${payload.sources.length} retrieved source(s). Used: ${(payload.tools_used||[]).join(', ')}.`:'No page text was available to support an answer. Add a relevant site with Crawl or try again after indexing.',false,turn.statusBox);
+  }catch(error){
+    setStatus(error.message||'Could not complete AI Answer. Check that the Python, Go, and Rust services are running and GEMINI_API_KEY is configured.',true,turn.statusBox);
+    const empty=document.createElement('div');empty.className='empty';empty.textContent='AI Answer could not finish. Check the service windows and Gemini configuration.';turn.results.replaceChildren(empty);turn.resultCountEl.textContent='AI Answer failed';
+  }finally{stopLoading();setSearchLocked(turn,false);}
+}
+async function submitExtract(url,topicId){
+  if(pendingSearchTurn)return;
+  if(!url){setStatus('Enter the webpage URL you want to extract.',true);targetInput.focus();return;}
+  if(!topicId){setStatus('Choose the topic database where this page should be saved.',true);crawlTopicSelect.focus();return;}
+  const topicName=crawlTopicSelect.selectedOptions[0]?.textContent||topicId;
+  const topicDatabase=crawlTopicSelect.selectedOptions[0]?.dataset.database||topicId;
+  const turn=beginTurn(`Extract ${url} → ${topicName}`);activeTurn=turn;setSearchLocked(turn,true);
+  setStatus('Fetching the live webpage, extracting useful content, and saving it to the selected topic database…',false,turn.statusBox);
+  turn.resultCountEl.textContent='Extracting page';
+  try{
+    appendActionResult(turn,'Extraction started',[`Destination: ${topicName}`,`Database: ${topicDatabase}`],url);
+    const response=await fetch('/api/v1/query/pages/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,topic_id:topicId})});
+    const payload=await response.json().catch(()=>({detail:'The API returned a non-JSON response.'}));
+    if(!response.ok)throw new Error(payload.detail||`Extraction failed (${response.status}).`);
+    renderExtractResult(turn,payload,url);
+    setStatus(payload.message||'Extracted the live page and saved it to this database.',false,turn.statusBox);
+    turn.resultCountEl.textContent=`${Number(payload.headings?.length||0)} headings · ${Number(payload.related_links?.length||0)} links · saved`;
+  }catch(error){
+    setStatus(error.message||'Could not extract this page.',true,turn.statusBox);
+    turn.resultCountEl.textContent='Extraction failed';
+    appendActionResult(turn,'Extraction failed',[error.message||'Check that the page is public and can be fetched.']);
+  }finally{setSearchLocked(turn,false);}
+}
+async function submitCrawl(rawUrl){
+  if(pendingSearchTurn)return;
+  const url=rawUrl.trim();
+  if(!url){setStatus('Enter a website seed URL or domain.',true);targetInput.focus();return;}
+  const seedHref=safePageUrl(url.includes('://')?url:`https://${url}`);
+  if(!seedHref){setStatus('Enter a valid HTTP or HTTPS website URL.',true);targetInput.focus();return;}
+  const topicId=crawlTopicSelect.value;
+  if(!topicId){setStatus('Choose the topic database where these pages should be saved.',true);crawlTopicSelect.focus();return;}
+  const topicName=crawlTopicSelect.selectedOptions[0]?.textContent||topicId;
+  const topicDatabase=crawlTopicSelect.selectedOptions[0]?.dataset.database||topicId;
+  const turnLabel=`Crawl ${seedHref} → ${topicName}`;
+  const turn=beginTurn(turnLabel);activeTurn=turn;setSearchLocked(turn,true);
+  turn.resultCountEl.textContent='Queueing domain crawl';
+  setStatus(`Seed received. Fetching the live website and saving up to 15 same-site pages into ${topicName}.`,false,turn.statusBox);
+  appendActionResult(turn,'Seed URL received',[`Destination: ${topicName}`,`Database: ${topicDatabase}`],seedHref);
+  let backgroundPending=false;
+  try{
+    const response=await fetch('/api/v1/query/crawl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:seedHref,topic_id:topicId})});
+    const payload=await response.json().catch(()=>({detail:'The API returned a non-JSON response.'}));
+    if(!response.ok)throw new Error(payload.detail||`Could not start the crawl (${response.status}).`);
+    const job=payload.job||{};
+    if(!job.job_id)throw new Error('The crawler did not return a job ID.');
+    backgroundPending=true;
+    const responsePayload={analysis:payload.analysis||{},discovery:{status:'running',method:'live-site-crawl'},results:{status:'running',source:'live_web',websites:[],candidate_domains:payload.candidate_domains||[],candidate_urls:payload.candidate_urls||[],message:'Seed received. Fetching the live page and its same-site links.'}};
+    renderResponse(responsePayload,turnLabel,turn);
+    turn.resultCountEl.textContent='Crawl queued · fetching live pages';
+    setStatus(`Crawl job ${job.job_id} is running. The seed is shown above; discovered live URLs and saved-page counts will update as the crawler visits the site.`,false,turn.statusBox);
+    void pollCrawlJob(job.job_id,responsePayload,turnLabel,turn);
+  }catch(error){
+    setStatus(error.message||'Could not queue this crawl.',true,turn.statusBox);
+    turn.resultCountEl.textContent='Crawl failed';
+  }finally{if(!backgroundPending)setSearchLocked(turn,false);}
+}
+async function pollDiscoveryJob(jobId,payload,query,turn){
+  while(true){
+    await new Promise(resolve=>setTimeout(resolve,5000));
+    if(turn.session!==activeSession||turn!==activeSession.latestTurn){setSearchLocked(turn,false);return;}
+    try{
+      const response=await fetch(`/internal/v1/commoncrawl/discover/jobs/${encodeURIComponent(jobId)}`);
+      const state=await response.json();
+      if(!response.ok)throw new Error(state.detail||'Could not check Common Crawl discovery progress.');
+      payload.discovery={...payload.discovery,...state};
+      if(payload.results&&Array.isArray(state.websites))payload.results.websites=state.websites;
+      if(payload.results&&state.message)payload.results.message=String(state.message);
+      renderResponse(payload,query,turn);
+      if(state.status==='failed'){
+        turn.resultCountEl.textContent='Domain discovery failed';
+        setStatus(`Domain discovery failed: ${state.error||'Common Crawl could not be queried.'}`,true,turn.statusBox);
+        setSearchLocked(turn,false);
+        return;
+      }
+      if(state.status==='completed'){
+        const found=Number(state.domains?.length||0);
+        const indexed=Number(state.indexed_page_count||state.websites?.length||0);
+        const summary=String(state.message||'');
+        setStatus(summary||`Found ${found} query-matched domain(s) and ${Number(state.candidate_urls?.length||0)} URL(s).`,false,turn.statusBox);
+        turn.resultCountEl.textContent=indexed?`${indexed} archived page(s) indexed · ${found} candidate domain(s)`:`${found} candidate domain(s) found · ${Number(state.candidate_urls?.length||0)} candidate URLs`;
+        setSearchLocked(turn,false);
+        return;
+      }
+      const done=Number(state.completed_shards||0),total=Number(state.total_shards||0);
+      setStatus(state.message||`Finding relevant domains in Common Crawl${total?` · ${done}/${total} Parquet shards scanned`:''}. Page crawling has not started.`,false,turn.statusBox);
+      turn.resultCountEl.textContent=total?`Query understood · ${done}/${total} shards · ${Number(state.domains?.length||0)} candidate domains`:'Query understood · preparing Common Crawl index';
+    }catch(error){setStatus(error.message||'Could not check Common Crawl discovery progress.',true,turn.statusBox);setSearchLocked(turn,false);return;}
+  }
+}
+async function pollCrawlJob(jobId,payload,query,turn){
   const analysis=payload.analysis||{};
   const params=new URLSearchParams({database_name:String(analysis.database_name||''),sector_group:String(analysis.sector_group||'technology')});
-  for(let attempt=0;attempt<90;attempt++){
+  while(true){
     await new Promise(resolve=>setTimeout(resolve,2000));
     try{
       const response=await fetch(`/api/v1/query/crawl-jobs/${jobId}?${params.toString()}`);
       const state=await response.json();
       if(!response.ok)throw new Error(state.detail||'Could not check crawl progress.');
-      if(state.status==='failed'){setStatus(`Background crawl failed: ${state.error||'Common Crawl could not read the archive.'}`,true);return;}
+      if(state.status==='failed'){setStatus(`Live crawl failed: ${state.error||'The website could not be fetched.'}`,true,turn.statusBox);setSearchLocked(turn,false);return;}
+      if(state.result&&state.status!=='completed'){
+        payload.results={...state.result,crawl_job_id:jobId,crawl_status:state.status};
+        renderResponse(payload,query,turn);
+        const discovered=Number(state.result.candidate_urls?.length||0);
+        const saved=Number(state.result.crawled_pages||0);
+        setStatus(String(state.result.message||`Found ${discovered} same-site URL(s); saved ${saved} live page(s) so far.`),false,turn.statusBox);
+        turn.resultCountEl.textContent=`${discovered} same-site URL(s) found · ${saved} page(s) saved`;
+      }
       if(state.status==='completed'){
-        if(state.result){payload.results={...state.result,crawl_job_id:jobId,crawl_status:'completed'};renderResponse(payload,query);}
+        if(state.result){payload.results={...state.result,crawl_job_id:jobId,crawl_status:'completed'};renderResponse(payload,query,turn);}
         const count=Number(state.result?.matched_count||0);
-        setStatus(count>0?`Crawl complete. Found ${count} archived page URL(s) and saved matching page content.`:'Crawl complete. Candidate URLs remain visible; no archived page content matched yet.');
+        const saved=Number(state.result?.crawled_pages||0);
+        const discovered=Number(state.result?.candidate_urls?.length||0);
+        const message=saved>0?`Crawl complete. Saved ${saved} live page(s) from ${discovered} discovered same-site URL(s).`:count>0?`Crawl complete. Saved ${count} live page(s).`:'Live crawl completed without finding extractable pages on this site.';
+        setStatus(message,false,turn.statusBox);
+        setSearchLocked(turn,false);
         return;
       }
-      setStatus('Candidate URLs are visible. Checking Common Crawl CDXJ/WARC for matching page content and related links…');
-    }catch(error){setStatus(error.message||'Could not check background crawl progress.',true);return;}
+      else if(!state.result)setStatus('Fetching the live page and discovering same-site links…',false,turn.statusBox);
+    }catch(error){setStatus(error.message||'Could not check background crawl progress.',true,turn.statusBox);setSearchLocked(turn,false);return;}
   }
-  setStatus('The crawl is still running. Your candidate domains are visible; submit the same query again shortly to check saved URLs.');
 }
-form.addEventListener('submit',event=>{event.preventDefault();const query=input.value.trim();if(query)submitSearch(query)});
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(activeMode==='crawl'){void submitCrawl(targetInput.value);return;}
+  const query=input.value.trim();
+  if(!query)return;
+  if(activeMode==='extract')void submitExtract(targetInput.value.trim(),crawlTopicSelect.value);
+  else if(activeMode==='ai_answer')void submitAIAnswer(query);
+  else void submitSearch(query);
+});
+document.querySelectorAll('[data-mode]').forEach(control=>control.addEventListener('click',()=>setMode(control.dataset.mode)));
 document.querySelectorAll('[data-sector]').forEach(chip=>chip.addEventListener('click',()=>{
   selectedSector=chip.dataset.sector==='auto'?null:chip.dataset.sector;
   document.querySelectorAll('[data-sector]').forEach(other=>{const active=other===chip;other.classList.toggle('selected',active);other.setAttribute('aria-pressed',String(active));});
 }));
-document.querySelector('#clearSearch').addEventListener('click',()=>{stopLoading();input.value='';results.innerHTML='<div class="empty">Your real search results will appear here.</div>';setStatus();document.querySelector('#analysisPanel').classList.remove('visible');document.querySelector('#resultCount').textContent='Enter a question to search.';for(const id of ['summaryQuery','summaryIntent','summarySector','summaryTopic','summaryCategory','summaryDatabase'])document.querySelector('#'+id).textContent='—';document.querySelector('#summaryCount').textContent='0';document.querySelector('#topMatches').textContent='—';document.querySelector('#summaryKeywords').replaceChildren();document.querySelector('#summarySource').textContent='Results are provided by your running search services.';});
+document.querySelector('#clearSearch').addEventListener('click',()=>createSession());
+document.querySelectorAll('[data-query]').forEach(suggestion=>suggestion.addEventListener('click',()=>{const query=suggestion.dataset.query||'';setMode('search');input.value=query;submitSearch(query);}));
+setMode('search');
+async function loadCrawlTopics(){
+  try{
+    const response=await fetch('/api/v1/query/topics');
+    if(!response.ok)throw new Error('Could not load destination topics.');
+    const topics=await response.json();
+    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose a destination topic';placeholder.disabled=true;placeholder.selected=true;
+    crawlTopicSelect.replaceChildren(placeholder);
+    const families=new Map();
+    for(const topic of topics){if(!families.has(topic.family))families.set(topic.family,[]);families.get(topic.family).push(topic);}
+    for(const [family,items] of families){
+      const group=document.createElement('optgroup');group.label=family;
+      for(const topic of items){const option=document.createElement('option');option.value=topic.id;option.textContent=topic.name;option.dataset.database=topic.database_name;group.append(option);}
+      crawlTopicSelect.append(group);
+    }
+  }catch(error){crawlTopicSelect.replaceChildren(new Option(error.message||'Topics unavailable',''));crawlTopicSelect.disabled=true;}
+}
+void loadCrawlTopics();
+createSession(false);
 </script>
 </body>
 </html>

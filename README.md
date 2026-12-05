@@ -13,6 +13,8 @@ The canonical catalog is [sectors.json](services/python-query-service-corrected/
 - `searchengine_mental_health`
 - `searchengine_cloud_computing`
 
+There is also one shared, non-sector database named `searchengine_catalog`. It stores the Tranco popularity list once, instead of copying the same domain rows into every topic database.
+
 ## Create the 200 databases in Docker
 
 Start the PostgreSQL container first. From PowerShell, at the project root, run:
@@ -24,6 +26,14 @@ docker start searchengine-postgres
 ```
 
 Use `docker start` only if `docker ps` does not show the container running. The script reads the catalog, prompts for the PostgreSQL password, creates any missing databases in the `searchengine-postgres` container, and leaves existing databases in place. `searchadmin` must own or have permission to create the databases. It does not copy data from your older `searchengine_db` or `searchengine_health` databases; those remain separate.
+
+After provisioning, download and import the current Tranco top 1 million domains from the project root:
+
+```powershell
+.\infrastructure\import-tranco.ps1 -DockerContainer searchengine-postgres -UserName searchadmin
+```
+
+The script asks for the local Docker PostgreSQL password, downloads the official CSV ZIP to a temporary folder, imports it into `searchengine_catalog.tranco_domains`, and removes the temporary files. Run it again to refresh the catalog.
 
 ## Confirm they were created
 
@@ -66,11 +76,14 @@ The response hides the internal `query_embedding`; the vector still passes betwe
 ### Search and background-crawl behavior
 
 1. Rust checks the selected topic database first. If it already has matching page content or Common Crawl URLs, relevant page URLs are returned immediately.
-2. If there is no matching URL yet, the response shows the best candidate domains immediately.
-3. Rust saves a persistent `async_crawl_jobs` record in that topic database, then looks up Common Crawl CDX captures in the background. It prioritizes URLs whose paths contain query keywords and stores their URL/capture metadata in `common_crawl_urls`.
-4. The page polls the crawl-job status and replaces candidate cards with matching page links when the job finishes. Later searches can return those stored links directly.
+2. If the selected database has no matches, Rust checks the shared Tranco list for domain names containing the query keywords. Tranco ranks domains by popularity and does not identify their subject matter.
+3. When Tranco returns candidates, Go shows them immediately and asks Rust to check Common Crawl CDX records only for those domains in a background job. Matching archived URLs are saved to the selected topic database. If Tranco has no hostname matches, the existing Common Crawl query-discovery fallback is used.
+4. Search shows discovered candidate URLs as shard results arrive and saves their metadata. Rust then queues archive extraction only for these query-matched URLs, storing useful page text, headings, links, and embeddings in the selected topic database.
+5. Use **Crawl** to check supplied domains for archived CDX/WARC captures and extract headings, useful text, and same-domain links. Use **Extract** to read and cache an indexed page and return up to 30 useful lines.
 
-This workflow stores URL metadata; it does not download full page text on every search. A domain candidate can still be shown if Common Crawl has no matching archived capture.
+Common Crawl fallback searches sample 30 of the snapshot's shards to return sooner. The UI marks the result as partial because matching URLs may exist in unscanned shards. To search every shard instead, start the Python service with `CC_QUERY_MAX_SHARDS=0` set in its environment; this takes longer.
+
+Stored pages are searched with indexed PostgreSQL full-text and vector ranking. Crawling and embeddings happen once per newly extracted page; later searches reuse the database records. A domain candidate can still be shown if Common Crawl has no matching archived capture.
 
 ## Optional Common Crawl Parquet indexing
 

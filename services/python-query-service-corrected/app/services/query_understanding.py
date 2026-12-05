@@ -99,7 +99,11 @@ def understand_query(
     ))[:20]
 
     load_sector_classifier()
-    query_vector = _model.encode(normalized, convert_to_tensor=True, normalize_embeddings=True)
+    # Use normalized content terms for both routing and retrieval embeddings.
+    # This makes paraphrases such as "accounting" and "what is accounting"
+    # resolve to the same topic/database instead of splitting the local index.
+    embedding_query = " ".join(keywords) or normalized
+    query_vector = _model.encode(embedding_query, convert_to_tensor=True, normalize_embeddings=True)
     scores = _sentence_transformer_util.cos_sim(query_vector, _sector_embeddings)[0]
     eligible_ids = list(SECTORS.keys())
     if requested_sector in ROUTE_FAMILIES:

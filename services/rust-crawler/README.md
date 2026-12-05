@@ -1,12 +1,31 @@
 # Rust Common Crawl metadata service
 
-Go routes each request to a Rust process that is connected to one sector database. Start one process for `searchengine_db` (technology) and a second for `searchengine_health` (health). Both processes share the common host, port, user, and password values from `.env`; set `DB_NAME` and `CRAWLER_LISTEN_ADDR` in each PowerShell terminal before `cargo run`.
+Go routes each request to the shared Rust process. Rust uses the `database_name` chosen by Python to connect to the corresponding sector database. `DB_NAME` is only the startup/default database; local credentials and connection settings are read from `.env`.
+
+## Rust source layout
+
+- `src/main.rs` starts the service and binds the HTTP port.
+- `src/api.rs` registers routes and handles search, index, crawl-job, and extraction requests.
+- `src/models.rs` defines the JSON request and response types.
+- `src/state.rs` loads configuration, opens PostgreSQL connections, and initializes shared service state.
+- `src/database.rs` creates the tables and runs PostgreSQL search and persistence queries.
+- `src/commoncrawl.rs` reads CDX/WARC archive records and extracts page content and links.
+- `src/page_indexing.rs` chunks extracted page text, requests embeddings from Python, and stores the vectors.
+- `src/utils.rs` contains shared URL, keyword, and vector helpers; `src/errors.rs` maps failures to HTTP responses.
 
 ## Search behavior
 
-`POST /api/v1/search` checks stored pages and supplied candidate domains. Go returns candidate URLs from the Parquet URL index immediately, then Rust checks Common Crawl CDX in a background job. The job fetches matching WARC captures, extracts page text and outgoing links, and stores them in the selected sector database. Later searches can return the stored page URLs and matching related links.
+`POST /api/v1/search` checks stored pages and supplied candidate domains. Go returns candidate URLs from the Parquet URL index immediately, then Rust checks Common Crawl CDX in a background job. The job fetches matching WARC captures, extracts page text and outgoing links, splits the text into overlapping chunks, asks Python to embed those chunks, and stores the text plus 384-dimensional vectors in `web_page_chunks` in the selected sector database. Search combines PostgreSQL full-text rank and pgvector chunk similarity with reciprocal-rank fusion. Later searches reuse the stored chunks and do not re-download those pages.
 
-On startup, Rust creates `common_crawl_urls` and indexes if they do not exist. Existing `domains`, `web_pages`, `crawl_sources`, and `crawl_jobs` tables are still required for registered-domain handling and explicit extraction.
+Rust needs the Python embedding endpoint at `PYTHON_EMBED_TEXTS_URL` (default `http://localhost:8000/internal/v1/commoncrawl/embed-texts`) when it processes pages. The local launcher sets this automatically. Existing `web_pages` rows are not embedded automatically at startup; backfill them in batches by posting to `POST http://localhost:8081/internal/v1/pages/embed-missing`:
+
+```json
+{"database_name":"searchengine_team_sports","sector_group":"technology","limit":100}
+```
+
+Repeat while `pages_indexed` equals the batch limit. The endpoint returns the number of pages and chunks indexed.
+
+On first use of a sector database, Rust creates the metadata tables, page chunk table, and pgvector indexes if they do not exist.
 
 ## Explicit page extraction
 

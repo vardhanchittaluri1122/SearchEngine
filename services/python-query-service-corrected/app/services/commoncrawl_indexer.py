@@ -16,7 +16,7 @@ import sys
 import time
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import duckdb  # type: ignore
 import httpx  # type: ignore
@@ -117,36 +117,35 @@ def stream_domain_batches(
         filters.append(f"TRY_CAST({_identifier(status_column)} AS INTEGER) = 200")
     if mime_column:
         filters.append(f"lower(CAST({_identifier(mime_column)} AS VARCHAR)) = 'text/html'")
+    # Avoid row_number() window functions here. They sort all records in a
+    # remote Parquet shard and can exceed the memory limit before the
+    # first fetchmany() call returns. arg_max(..., N) retains only a bounded
+    # set of recent URL records per domain. Common Crawl can contain duplicate
+    # captures of a URL, so Python below the query may receive fewer than N
+    # distinct URLs for a domain; this is preferable to an unbounded shard sort.
     sql = f"""
         WITH pages AS (
             SELECT {', '.join(projection)}
             FROM read_parquet(?, union_by_name=true)
             WHERE {' AND '.join(filters)}
-        ),
-        unique_pages AS (
-            SELECT *, row_number() OVER (
-                PARTITION BY domain, url ORDER BY fetch_time DESC NULLS LAST
-            ) AS url_rank
-            FROM pages
         )
         SELECT domain,
-               list_slice(
-                   list(struct_pack(
+               arg_max(
+                   struct_pack(
                        url := url,
                        status := http_status,
-                       mime := mime_type,
+                       mime_type := mime_type,
                        language := language,
                        warc_filename := warc_filename,
                        warc_offset := warc_offset,
                        warc_length := warc_length,
                        fetch_time := fetch_time
-                   ) ORDER BY fetch_time DESC NULLS LAST),
-                   1, {int(sample_urls)}
+                   ),
+                   coalesce(fetch_time, ''),
+                   {int(sample_urls)}
                ) AS samples
-        FROM unique_pages
-        WHERE url_rank = 1
+        FROM pages
         GROUP BY domain
-        ORDER BY domain
     """
     cursor = connection.execute(sql, [parquet_url])
     while True:
@@ -174,22 +173,31 @@ def _domain_text(domain: str, urls: list[dict[str, Any]]) -> str:
 
 
 def _cosine_scores(vectors: list[list[float]], sector_vectors: dict[str, list[float]]) -> dict[str, list[float]]:
-    scores = {sector: [] for sector in SECTOR_DESCRIPTIONS}
+    # Score only the selected sector(s). The former implementation multiplied
+    # every domain vector against all 200 topics even for a single-topic job.
+    scores = {sector: [] for sector in sector_vectors}
     for vector in vectors:
         for sector, sector_vector in sector_vectors.items():
             scores[sector].append(sum(float(a) * float(b) for a, b in zip(vector, sector_vector)))
     return scores
 
 
-def _collection(client: httpx.Client, requested: str | None) -> str:
+def _collections(client: httpx.Client, requested: str | None) -> list[str]:
     if requested:
-        return requested
-    response = client.get(COLLINFO_URL)
-    response.raise_for_status()
-    collections = response.json()
-    if not collections:
-        raise RuntimeError("Common Crawl returned no available collections")
-    return str(collections[0]["id"])
+        return [requested]
+    result: list[str] = []
+    try:
+        response = client.get(COLLINFO_URL)
+        response.raise_for_status()
+        result.extend(str(item["id"]) for item in response.json() if item.get("id"))
+    except (httpx.HTTPError, ValueError) as exc:
+        LOG.warning("Common Crawl collection list is unavailable; using fallback snapshots: %s", exc)
+    fallbacks = [item.strip() for item in os.getenv("CC_FALLBACK_COLLECTIONS", "CC-MAIN-2026-47,CC-MAIN-2026-43").split(",") if item.strip()]
+    result.extend(fallbacks)
+    result = list(dict.fromkeys(result))
+    if not result:
+        raise RuntimeError("Common Crawl returned no collections and no fallback snapshot is configured")
+    return result
 
 
 def _parquet_shards(client: httpx.Client, collection: str) -> list[tuple[str, str]]:
@@ -235,7 +243,11 @@ def _progress(client: httpx.Client, base_url: str, collection: str, sector: str)
 
 def _post_batch(client: httpx.Client, base_url: str, payload: dict[str, Any]) -> None:
     response = client.post(f"{base_url}/internal/v1/index/batch", json=payload, timeout=180.0)
-    response.raise_for_status()
+    if response.is_error:
+        detail = response.text.strip().replace("\n", " ")[:1000]
+        raise RuntimeError(
+            f"Rust index batch failed with HTTP {response.status_code}: {detail or 'empty response'}"
+        )
 
 
 def _complete_shard(
@@ -256,14 +268,25 @@ def _complete_shard(
     response.raise_for_status()
 
 
-def run(args: argparse.Namespace) -> None:
+def run(args: argparse.Namespace, progress_callback: Callable[[dict[str, Any]], None] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     target_urls = _targets(args.sector)
     rust_client = httpx.Client(timeout=httpx.Timeout(30.0, connect=10.0))
     cc_client = httpx.Client(timeout=httpx.Timeout(90.0, connect=20.0), follow_redirects=True)
     try:
-        collection = _collection(cc_client, args.snapshot)
-        shards = _parquet_shards(cc_client, collection)
+        collection = ""
+        shards: list[tuple[str, str]] = []
+        manifest_error: Exception | None = None
+        for candidate_collection in _collections(cc_client, args.snapshot):
+            try:
+                shards = _parquet_shards(cc_client, candidate_collection)
+                collection = candidate_collection
+                break
+            except (httpx.HTTPError, OSError, UnicodeDecodeError, RuntimeError) as exc:
+                manifest_error = exc
+                LOG.warning("Common Crawl manifest unavailable for %s: %s", candidate_collection, exc)
+        if not collection:
+            raise RuntimeError(f"Could not load a Common Crawl Parquet manifest: {manifest_error}")
         if args.max_files:
             shards = shards[: args.max_files]
         LOG.info("Snapshot %s has %d selected Parquet shards", collection, len(shards))
@@ -276,9 +299,12 @@ def run(args: argparse.Namespace) -> None:
             if not all(path in completed[sector] for sector in target_urls)
         ]
         LOG.info("Skipping %d completed shards; %d remain", len(shards) - len(pending), len(pending))
+        if progress_callback:
+            progress_callback({"kind": "snapshot", "collection": collection, "total_shards": len(shards), "completed_shards": len(shards) - len(pending), "pending_shards": len(pending)})
 
-        sector_vectors_list = embed_texts(list(SECTOR_DESCRIPTIONS.values()), batch_size=8)
-        sector_vectors = dict(zip(SECTOR_DESCRIPTIONS.keys(), sector_vectors_list))
+        selected_descriptions = {sector: SECTOR_DESCRIPTIONS[sector] for sector in target_urls}
+        sector_vectors_list = embed_texts(list(selected_descriptions.values()), batch_size=8)
+        sector_vectors = dict(zip(selected_descriptions.keys(), sector_vectors_list))
         base_url = next(iter(target_urls.values()))
         response = rust_client.post(
             f"{base_url}/internal/v1/index/sectors",
@@ -300,6 +326,7 @@ def run(args: argparse.Namespace) -> None:
             duck.execute(f"SET memory_limit={_literal(args.memory_limit)}")
             duck.execute(f"SET temp_directory={_literal(str(temp_directory))}")
             duck.execute(f"SET threads={int(args.threads)}")
+            duck.execute("SET preserve_insertion_order=false")
             for shard_number, (path, parquet_url) in enumerate(pending, start=1):
                 started = time.monotonic()
                 LOG.info("[%d/%d] Inspecting %s", shard_number, len(pending), path)
@@ -342,9 +369,24 @@ def run(args: argparse.Namespace) -> None:
                                         "domains": selected,
                                     },
                                 )
+                                if progress_callback:
+                                    # This callback runs only after Rust confirms the batch
+                                    # was written to that sector's Postgres database.
+                                    progress_callback({
+                                        "kind": "domains",
+                                        "collection": collection,
+                                        "shard_path": path,
+                                        "sector": sector,
+                                        "domains": [
+                                            {key: value for key, value in item.items() if key != "embedding"}
+                                            for item in selected
+                                        ],
+                                    })
                         domain_count += len(domain_values)
                     for sector, base_url in target_urls.items():
                         _complete_shard(rust_client, base_url, collection, path, sector, "completed", domain_count)
+                    if progress_callback:
+                        progress_callback({"kind": "shard", "collection": collection, "shard_path": path, "completed_shards": shard_number, "total_shards": len(pending), "domain_count": domain_count})
                     LOG.info("Completed %s: %d unique shard domains in %.1f sec", path, domain_count, time.monotonic() - started)
                 except Exception as exc:
                     for sector, base_url in target_urls.items():
@@ -366,12 +408,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--snapshot", default=os.getenv("CC_INDEX_SNAPSHOT"), help="Common Crawl snapshot ID; default is latest")
     parser.add_argument("--sector", choices=["technology", "health", "both", *SECTOR_BY_ID.keys()], default="both")
     parser.add_argument("--max-files", type=int, default=0, help="Maximum shards to consider; 0 means all remaining shards")
-    parser.add_argument("--batch-size", type=int, default=100, help="Domains returned from DuckDB and embedded per batch")
+    parser.add_argument("--batch-size", type=int, default=50, help="Domains returned from DuckDB and embedded per batch")
     parser.add_argument("--sample-urls", type=int, default=5, help="Representative URLs saved per domain per shard")
-    parser.add_argument("--embedding-batch-size", type=int, default=64)
+    parser.add_argument("--embedding-batch-size", type=int, default=16)
     parser.add_argument("--threshold", type=float, default=float(os.getenv("CC_SECTOR_SIMILARITY_THRESHOLD", "0.35")))
-    parser.add_argument("--memory-limit", default=os.getenv("CC_DUCKDB_MEMORY_LIMIT", "4GB"))
-    parser.add_argument("--threads", type=int, default=max(1, min(4, os.cpu_count() or 1)))
+    parser.add_argument("--memory-limit", default=os.getenv("CC_DUCKDB_MEMORY_LIMIT", "1GB"))
+    parser.add_argument("--threads", type=int, default=max(1, min(2, int(os.getenv("CC_DUCKDB_THREADS", "1")))))
     parser.add_argument("--temp-dir", default=os.getenv("CC_DUCKDB_TEMP_DIR", str(Path.cwd() / ".cc-duckdb-tmp")))
     args = parser.parse_args(argv)
     if args.max_files < 0 or not 1 <= args.batch_size <= 1000 or not 1 <= args.sample_urls <= 20:

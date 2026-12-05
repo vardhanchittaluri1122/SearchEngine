@@ -48,7 +48,16 @@ try {
         $created++
         Write-Host "Created $databaseName"
     }
+    $catalogDatabase = "searchengine_catalog"
+    $foundCatalog = Invoke-Psql @("-d", "postgres", "-tAc", "SELECT 1 FROM pg_database WHERE datname='$catalogDatabase'")
+    if ($foundCatalog -notmatch '1') {
+        $quotedOwner = '"' + $Owner.Replace('"', '""') + '"'
+        $createCatalogSql = "CREATE DATABASE `"$catalogDatabase`" OWNER $quotedOwner"
+        $null = Invoke-Psql @("-d", "postgres", "-c", $createCatalogSql)
+        Write-Host "Created $catalogDatabase (shared Tranco domain catalog)"
+    }
     Write-Host "Done. Created $created databases; kept $existing existing databases."
+    Write-Host "The shared Tranco catalog database is ready; import its CSV with infrastructure/import-tranco.ps1."
     Write-Host "Rust will create the required tables and pgvector indexes lazily the first time each database is used."
 }
 finally {

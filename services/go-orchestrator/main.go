@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -67,6 +68,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("POST /api/v1/search", s.search)
+	mux.HandleFunc("POST /api/v1/crawl", s.startExplicitCrawl)
 	mux.HandleFunc("GET /api/v1/crawl-jobs/{job_id}", s.crawlJobStatus)
 	mux.HandleFunc("POST /api/v1/pages/extract", s.extractPage)
 	// Render provides PORT; retain :8080 for local development.
@@ -99,6 +101,7 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Request must be a JSON object")
 		return
 	}
+	skipCommonCrawlDiscovery := boolValue(analysis["skip_common_crawl_discovery"])
 
 	// The Python embedding classifier selects the sector and database. Go only
 	// forwards that decision to the shared Rust service.
@@ -189,49 +192,46 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if matchedCount(dbResult) > 0 {
-		s.respond(w, responseAnalysis, dbBody, nil)
+	if matchedCount(dbResult) > 0 || hasItems(dbResult["websites"]) {
+		// Return stored results immediately. Query-time domain discovery and
+		// page crawling are deliberately left for a separate follow-up action.
+		s.respond(w, responseAnalysis, mustJSON(dbResult), nil)
 		return
 	}
-	if hasSemanticCandidates(dbResult) {
-		candidates := parseDomainCandidates(dbResult["candidate_domains"])
-		var candidateURLs []candidateURL
+	if hasSemanticCandidates(dbResult) && hasItems(dbResult["candidate_urls"]) {
+		// Sector domain and URL metadata are already persisted in Postgres.
+		// Do not launch another Common Crawl scan for every new query.
+		dbResult["message"] = "No stored page content matched this query yet. Showing the sector’s indexed Common Crawl domains and URLs; page extraction is not started."
 		discovery := map[string]any{
-			"method":  "pgvector-domain-and-url-embeddings",
-			"message": "Candidates were ranked from the persistent Common Crawl embedding index.",
+			"status":         "completed",
+			"domains":        dbResult["candidate_domains"],
+			"candidate_urls": dbResult["candidate_urls"],
+			"method":         "postgres-sector-index",
+			"message":        "Using the persistent Common Crawl index for this sector.",
 		}
-		// A broad domain embedding may favor a name such as "macecricket.com"
-		// while missing a topic page on Wikipedia. For sports, supplement vector
-		// candidates with known reference domains, then let Rust score page URLs.
-		topic := strings.ToLower(strings.TrimSpace(stringValue(analysis["sector_id"])))
-		if topic == "team_sports" || topic == "individual_sports" {
-			body, code, discoveryErr := s.postJSON(ctx, s.discoveryURL, responseAnalysis)
-			if discoveryErr == nil && code >= 200 && code < 300 {
-				var result commonCrawlDiscovery
-				if json.Unmarshal(body, &result) == nil {
-					merged := make([]domainCandidate, 0, len(result.Domains)+len(candidates))
-					seen := make(map[string]bool)
-					for _, candidate := range append(result.Domains, candidates...) {
-						key := strings.ToLower(strings.TrimSpace(candidate.Domain))
-						if key != "" && !seen[key] {
-							candidate.Domain = key
-							merged = append(merged, candidate)
-							seen[key] = true
-						}
-					}
-					candidates = merged
-					candidateURLs = result.CandidateURLs
-					discovery = map[string]any{
-						"method":         result.Method,
-						"crawl_id":       result.CrawlID,
-						"domains":        candidates,
-						"candidate_urls": candidateURLs,
-						"message":        "Topic reference domains and semantic candidates are queued for page-level matching.",
-					}
-				}
-			}
+		s.respond(w, responseAnalysis, mustJSON(dbResult), discovery)
+		return
+	}
+	if hasTrancoCandidates(dbResult) {
+		// The Tranco list is a popularity-ranked domain catalog. Use hostname
+		// matches as a fast fallback, then query Common Crawl only for those
+		// domains instead of launching a broad Parquet scan for this search.
+		candidates := parseDomainCandidates(dbResult["candidate_domains"])
+		discovery := map[string]any{
+			"status":         "completed",
+			"domains":        candidates,
+			"candidate_urls": []candidateURL{},
+			"method":         "tranco-domain-catalog",
+			"message":        "Candidate domains came from the Tranco popularity catalog. Rust is checking their Common Crawl URL captures in the background.",
 		}
-		s.enqueueCrawl(w, ctx, crawlerURL, analysis, responseAnalysis, dbResult, candidates, discovery)
+		dbResult["message"] = "No stored page matched yet. Tranco hostname candidates are shown while Rust checks their Common Crawl captures."
+		if skipCommonCrawlDiscovery {
+			discovery["message"] = "Using fast Tranco domain candidates. Common Crawl discovery is skipped for AI Answer."
+			dbResult["message"] = "No saved page matched. Showing local domain candidates for live crawl."
+			s.respond(w, responseAnalysis, mustJSON(dbResult), discovery)
+			return
+		}
+		s.enqueueCrawl(w, ctx, crawlerURL, analysis, responseAnalysis, dbResult, candidates, nil, discovery)
 		return
 	}
 	if registered, ok := dbResult["registered_domains"].([]any); ok && len(registered) > 0 {
@@ -243,63 +243,135 @@ func (s *server) search(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
-		discovery := map[string]any{"method": "postgres-registered-domains", "domains": candidates}
-		body, code, discoveryErr := s.postJSON(ctx, s.discoveryURL, responseAnalysis)
-		if discoveryErr == nil && code >= 200 && code < 300 {
-			var result commonCrawlDiscovery
-			if json.Unmarshal(body, &result) == nil {
-				seen := make(map[string]bool)
-				merged := make([]domainCandidate, 0, len(candidates)+len(result.Domains))
-				for _, candidate := range append(candidates, result.Domains...) {
-					key := strings.ToLower(strings.TrimSpace(candidate.Domain))
-					if key != "" && !seen[key] {
-						candidate.Domain = key
-						merged = append(merged, candidate)
-						seen[key] = true
-					}
-				}
-				candidates = merged
-				discovery = map[string]any{"method": result.Method, "crawl_id": result.CrawlID, "domains": candidates, "candidate_urls": result.CandidateURLs}
+		if skipCommonCrawlDiscovery {
+			discovery := map[string]any{
+				"status":         "completed",
+				"domains":        candidates,
+				"candidate_urls": dbResult["candidate_urls"],
+				"method":         "registered-domain-database",
+				"message":        "Using locally registered domains. Common Crawl discovery is skipped for AI Answer.",
 			}
+			dbResult["message"] = "No saved page matched. Showing registered domains for live crawl."
+			s.respond(w, responseAnalysis, mustJSON(dbResult), discovery)
+			return
 		}
-		s.enqueueCrawl(w, ctx, crawlerURL, analysis, responseAnalysis, dbResult, candidates, map[string]any{
-			"method":         "postgres-registered-domains",
-			"domains":        candidates,
-			"message":        "Related registered domains were found. Common Crawl URL lookup is queued.",
-			"candidate_urls": discovery["candidate_urls"],
-		})
+		discovery, err := s.startDomainDiscovery(responseAnalysis)
+		if err != nil {
+			discovery = map[string]any{"status": "unavailable", "message": "Common Crawl discovery could not be queued."}
+		} else {
+			discovery["domains"] = candidates
+			discovery["message"] = "Registered domains are shown. Common Crawl is discovering page URLs in the background; page crawling is not started."
+		}
+		dbResult["message"] = "No stored page matched yet. Domain discovery is running in the background."
+		s.respond(w, responseAnalysis, mustJSON(dbResult), discovery)
+		return
+	}
+	if skipCommonCrawlDiscovery {
+		discovery := map[string]any{
+			"status":         "skipped",
+			"domains":        []domainCandidate{},
+			"candidate_urls": []candidateURL{},
+			"method":         "fast-database-search",
+			"message":        "No local candidate domain was found; Common Crawl discovery was skipped for AI Answer.",
+		}
+		dbResult["message"] = "No saved page or local domain candidate matched this query."
+		s.respond(w, responseAnalysis, mustJSON(dbResult), discovery)
 		return
 	}
 
-	discoveryBody, discoveryStatus, err := s.postJSON(ctx, s.discoveryURL, responseAnalysis)
-	if err != nil || discoveryStatus < 200 || discoveryStatus >= 300 {
-		log.Printf("Common Crawl domain discovery unavailable: status=%d error=%v", discoveryStatus, err)
-		s.respond(w, responseAnalysis, dbBody, map[string]any{"status": "unavailable", "message": "Parquet URL-index domain discovery failed; returning database matches."})
-		return
+	discovery, err := s.startDomainDiscovery(responseAnalysis)
+	if err != nil {
+		log.Printf("Could not queue Common Crawl discovery: %v", err)
+		discovery = map[string]any{"status": "unavailable", "message": "Common Crawl discovery could not be queued."}
+	} else {
+		discovery["message"] = "This topic database has no matching pages yet. Common Crawl is discovering domains and URLs in the background. Page crawling is not started."
 	}
-	var discovery commonCrawlDiscovery
-	if err := json.Unmarshal(discoveryBody, &discovery); err != nil {
-		writeError(w, http.StatusBadGateway, "Python discovery service returned invalid JSON")
-		return
-	}
-	candidates := make([]domainCandidate, 0, len(discovery.Domains))
-	for _, candidate := range discovery.Domains {
-		if d := strings.TrimSpace(candidate.Domain); d != "" {
-			candidate.Domain = d
-			candidates = append(candidates, candidate)
-		}
-	}
-	if len(candidates) == 0 {
-		s.respond(w, responseAnalysis, dbBody, map[string]any{"crawl_id": discovery.CrawlID, "domains": []string{}, "candidate_urls": discovery.CandidateURLs, "message": "No candidate domains matched the query in Common Crawl's URL index."})
-		return
-	}
+	dbResult["message"] = "No stored page matched yet. Domain discovery is running in the background."
+	s.respond(w, responseAnalysis, mustJSON(dbResult), discovery)
+}
 
-	analysis["candidate_domains"] = candidates
-	if discovery.CrawlID != "" {
-		analysis["index_collection"] = discovery.CrawlID
+// startExplicitCrawl accepts a classified search plus user-supplied domains,
+// then asks Rust to find matching archived pages and extract them in a job.
+func (s *server) startExplicitCrawl(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(r.Body, maxBodyBytes+1))
+	if err != nil || len(data) == 0 || len(data) > maxBodyBytes || !json.Valid(data) {
+		writeError(w, http.StatusBadRequest, "Request must be valid JSON no larger than 1 MiB")
+		return
 	}
-	s.enqueueCrawl(w, ctx, crawlerURL, analysis, responseAnalysis, dbResult, candidates,
-		map[string]any{"method": discovery.Method, "crawl_id": discovery.CrawlID, "domains": candidates, "candidate_urls": discovery.CandidateURLs})
+	var request map[string]any
+	if err := json.Unmarshal(data, &request); err != nil || request == nil {
+		writeError(w, http.StatusBadRequest, "Request must be a JSON object")
+		return
+	}
+	values, ok := request["domains"].([]any)
+	if !ok || len(values) == 0 || len(values) > 5 {
+		writeError(w, http.StatusBadRequest, "Provide between 1 and 5 domains to crawl")
+		return
+	}
+	domains := make([]string, 0, len(values))
+	for _, raw := range values {
+		domain, ok := raw.(string)
+		if !ok || strings.TrimSpace(domain) == "" || len(domain) > 2048 {
+			writeError(w, http.StatusBadRequest, "Each domain must be a non-empty hostname or URL")
+			return
+		}
+		domains = append(domains, strings.TrimSpace(domain))
+	}
+	group := strings.ToLower(strings.TrimSpace(stringValue(request["sector_group"])))
+	if group != "health" {
+		group = "technology"
+	}
+	database := strings.TrimSpace(stringValue(request["database_name"]))
+	if len(database) > 63 || !strings.HasPrefix(database, "searchengine_") || strings.Trim(database, "abcdefghijklmnopqrstuvwxyz0123456789_") != "" {
+		writeError(w, http.StatusBadRequest, "database_name must be a lowercase searchengine_* name")
+		return
+	}
+	delete(request, "domains")
+	request["candidate_domains"] = domains
+	request["sector_group"] = group
+	request["metadata_only"] = false
+	request["defer_crawl"] = false
+	request["force_crawl"] = true
+	request["pages_per_domain"] = 15
+	request["live_crawl"] = true
+	body, err := json.Marshal(request)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "Could not prepare crawl request")
+		return
+	}
+	crawlerURL := s.crawlerURL
+	if crawlerURL == "" {
+		crawlerURL = s.crawlerURLs[group]
+	}
+	endpoint := strings.TrimSuffix(crawlerURL, "/api/v1/search") + "/api/v1/crawl-jobs"
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+	response, status, err := s.postJSON(ctx, endpoint, body)
+	if err != nil {
+		log.Printf("Could not queue explicit domain crawl: %v", err)
+		writeError(w, http.StatusBadGateway, "Rust crawler could not queue this domain crawl")
+		return
+	}
+	writeJSON(w, status, json.RawMessage(response))
+}
+
+func (s *server) startDomainDiscovery(analysis []byte) (map[string]any, error) {
+	endpoint := strings.TrimSuffix(s.discoveryURL, "/discover") + "/discover/jobs"
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	body, status, err := s.postJSON(ctx, endpoint, analysis)
+	if err != nil {
+		return nil, err
+	}
+	if status < 200 || status >= 300 {
+		return nil, fmt.Errorf("Python discovery job endpoint returned HTTP %d: %s", status, strings.TrimSpace(string(body)))
+	}
+	var job map[string]any
+	if err := json.Unmarshal(body, &job); err != nil {
+		return nil, fmt.Errorf("Python discovery job endpoint returned invalid JSON: %w", err)
+	}
+	return job, nil
 }
 
 func parseDomainCandidates(value any) []domainCandidate {
@@ -314,12 +386,104 @@ func parseDomainCandidates(value any) []domainCandidate {
 	return candidates
 }
 
-func (s *server) enqueueCrawl(w http.ResponseWriter, ctx context.Context, crawlerURL string, analysis map[string]any, responseAnalysis []byte, searchResult map[string]any, candidates []domainCandidate, discovery any) {
+// Discover new candidate domains without delaying a response that already has
+// stored URL matches. Rust runs the subsequent archive extraction as a job.
+func (s *server) discoverAndQueueAdditional(analysisJSON []byte, currentResult map[string]any, crawlerURL string) {
+	var analysis map[string]any
+	if err := json.Unmarshal(analysisJSON, &analysis); err != nil {
+		log.Printf("Could not prepare background Common Crawl discovery: %v", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+
+	body, status, err := s.postJSON(ctx, s.discoveryURL, analysisJSON)
+	if err != nil || status < 200 || status >= 300 {
+		log.Printf("Background Common Crawl discovery failed: status=%d error=%v", status, err)
+		return
+	}
+	var discovery commonCrawlDiscovery
+	if err := json.Unmarshal(body, &discovery); err != nil {
+		log.Printf("Background Common Crawl discovery returned invalid JSON: %v", err)
+		return
+	}
+
+	seen := make(map[string]bool)
+	if websites, ok := currentResult["websites"].([]any); ok {
+		for _, raw := range websites {
+			if website, ok := raw.(map[string]any); ok {
+				if domain := strings.ToLower(strings.TrimSpace(stringValue(website["domain"]))); domain != "" {
+					seen[domain] = true
+				}
+			}
+		}
+	}
+	candidates := make([]domainCandidate, 0, len(discovery.Domains))
+	for _, candidate := range discovery.Domains {
+		candidate.Domain = strings.ToLower(strings.TrimSpace(candidate.Domain))
+		if candidate.Domain == "" || seen[candidate.Domain] {
+			continue
+		}
+		seen[candidate.Domain] = true
+		candidates = append(candidates, candidate)
+		if len(candidates) == 5 {
+			break
+		}
+	}
+	if len(candidates) == 0 {
+		log.Printf("Background Common Crawl discovery found no additional domains")
+		return
+	}
+	candidateSet := make(map[string]bool, len(candidates))
+	for _, candidate := range candidates {
+		candidateSet[candidate.Domain] = true
+	}
+	newCandidateURLs := make([]candidateURL, 0, len(discovery.CandidateURLs))
+	for _, candidateURL := range discovery.CandidateURLs {
+		domain := strings.ToLower(strings.TrimSpace(candidateURL.Domain))
+		if domain != "" && candidateSet[domain] {
+			candidateURL.Domain = domain
+			newCandidateURLs = append(newCandidateURLs, candidateURL)
+		}
+	}
+
+	analysis["candidate_domains"] = candidates
+	analysis["candidate_urls"] = newCandidateURLs
+	analysis["metadata_only"] = false
+	analysis["defer_crawl"] = false
+	analysis["force_crawl"] = true
+	if discovery.CrawlID != "" {
+		analysis["index_collection"] = discovery.CrawlID
+	}
+	jobPayload, err := json.Marshal(analysis)
+	if err != nil {
+		log.Printf("Could not serialize background Common Crawl job: %v", err)
+		return
+	}
+	jobURL := strings.TrimSuffix(crawlerURL, "/api/v1/search") + "/api/v1/crawl-jobs"
+	jobBody, status, err := s.postJSON(ctx, jobURL, jobPayload)
+	if err != nil || status < 200 || status >= 300 {
+		log.Printf("Could not queue background Common Crawl crawl: status=%d error=%v", status, err)
+		return
+	}
+	var job struct {
+		JobID  int64  `json:"job_id"`
+		Status string `json:"status"`
+	}
+	if err := json.Unmarshal(jobBody, &job); err != nil || job.JobID <= 0 {
+		log.Printf("Rust returned an invalid background Common Crawl job")
+		return
+	}
+	log.Printf("Queued background Common Crawl job %d (%s) for %d additional domains", job.JobID, job.Status, len(candidates))
+}
+
+func (s *server) enqueueCrawl(w http.ResponseWriter, ctx context.Context, crawlerURL string, analysis map[string]any, responseAnalysis []byte, searchResult map[string]any, candidates []domainCandidate, candidateURLs []candidateURL, discovery any) {
 	if len(candidates) == 0 {
 		s.respond(w, responseAnalysis, mustJSON(searchResult), discovery)
 		return
 	}
 	analysis["candidate_domains"] = candidates
+	analysis["candidate_urls"] = candidateURLs
 	analysis["metadata_only"] = false
 	analysis["defer_crawl"] = false
 	jobPayload, err := json.Marshal(analysis)
@@ -347,7 +511,11 @@ func (s *server) enqueueCrawl(w http.ResponseWriter, ctx context.Context, crawle
 	searchResult["candidate_domains"] = candidates
 	searchResult["crawl_job_id"] = job.JobID
 	searchResult["crawl_status"] = job.Status
-	searchResult["message"] = "Candidate domains are shown now. Common Crawl is finding and storing matching page URLs in the background."
+	if hasTrancoCandidates(searchResult) {
+		searchResult["message"] = "Popular domain candidates are shown now. Rust is checking their Common Crawl URL records in the background."
+	} else {
+		searchResult["message"] = "Candidate domains are shown now. Common Crawl is finding and storing matching page URLs in the background."
+	}
 	s.respond(w, responseAnalysis, mustJSON(searchResult), discovery)
 }
 
@@ -452,7 +620,7 @@ func (s *server) extractPage(w http.ResponseWriter, r *http.Request) {
 	if s.crawlerURL != "" {
 		crawlerURL = s.crawlerURL
 	}
-	extractURL := strings.TrimSuffix(crawlerURL, "/api/v1/search") + "/api/v1/pages/extract"
+	extractURL := strings.TrimSuffix(crawlerURL, "/api/v1/search") + "/api/v1/pages/extract-live"
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
 	defer cancel()
 	body, status, err := s.postJSON(ctx, extractURL, data)
@@ -525,6 +693,25 @@ func hasSemanticCandidates(result map[string]any) bool {
 		}
 	}
 	return false
+}
+
+func hasTrancoCandidates(result map[string]any) bool {
+	items, ok := result["candidate_domains"].([]any)
+	if !ok {
+		return false
+	}
+	for _, item := range items {
+		candidate, ok := item.(map[string]any)
+		if ok && strings.HasPrefix(strings.ToLower(stringValue(candidate["discovery_source"])), "tranco_popularity_rank_") {
+			return true
+		}
+	}
+	return false
+}
+
+func hasItems(value any) bool {
+	items, ok := value.([]any)
+	return ok && len(items) > 0
 }
 
 func stringValue(value any) string {
